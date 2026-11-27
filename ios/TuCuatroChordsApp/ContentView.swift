@@ -11,6 +11,7 @@ struct ContentView: View {
     @State private var inverse = false
     @State private var fingering = ExactFingering(encoded: "0.0.0.0", stringCount: 4)!
     @State private var fretWindow = 1
+    @State private var inverseSeed: ExactFingering?
 
     @State private var instrumentHandoffProgress: CGFloat = 0
     @State private var instrumentHandoffVisible = false
@@ -105,11 +106,16 @@ struct ContentView: View {
         }
         .onChange(of: inverse) { enabled in
             if enabled {
-                fingering = shape?.exact ?? ExactFingering(encoded: "0.0.0.0", stringCount: 4)!
-                fretWindow = shape?.baseFret ?? 1
+                let seed = shape?.exact ?? ExactFingering(encoded: "0.0.0.0", stringCount: 4)!
+                if inverseSeed != seed {
+                    fingering = seed
+                    fretWindow = min(21, max(1, shape?.baseFret ?? 1))
+                    inverseSeed = seed
+                }
             }
         }
         .onChange(of: instrument) { _ in
+            inverseSeed = nil
             fingering = ExactFingering(encoded: "0.0.0.0", stringCount: 4)!
             fretWindow = 1
             if let first = availableChords.first {
@@ -119,7 +125,11 @@ struct ContentView: View {
             triggerInstrumentHandoff()
         }
         .onChange(of: chord) { _ in
+            inverseSeed = nil
             position = availablePositions.first ?? "default"
+        }
+        .onChange(of: position) { _ in
+            inverseSeed = nil
         }
         .sheet(isPresented: $showingChordPicker) {
             ChordPickerSheet(
@@ -269,13 +279,15 @@ struct ContentView: View {
                 .foregroundStyle(warmGray)
             HStack {
                 Button("Lower frets") { fretWindow = max(1, fretWindow - 4) }
+                    .frame(minHeight: 44)
                     .disabled(fretWindow == 1)
                 Spacer()
                 Text("Frets \(fretWindow)–\(fretWindow + 3)")
                     .font(.subheadline.monospacedDigit())
                     .foregroundStyle(cream)
                 Spacer()
-                Button("Higher frets") { fretWindow += 4 }
+                Button("Higher frets") { fretWindow = min(21, fretWindow + 4) }
+                    .frame(minHeight: 44)
                     .disabled(fretWindow >= 21)
             }
             .font(.caption)
@@ -294,6 +306,7 @@ struct ContentView: View {
                 fingering = ExactFingering(encoded: "0.0.0.0", stringCount: 4)!
                 fretWindow = 1
             }
+            .frame(minHeight: 44)
             .tint(accent)
         }
     }
