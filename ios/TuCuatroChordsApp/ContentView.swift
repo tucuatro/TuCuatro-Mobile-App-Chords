@@ -5,9 +5,12 @@ struct ContentView: View {
     @StateObject private var store = ChordStore()
 
     @State private var instrument = "cuatro"
-    @State private var chord = "A"
-    @State private var position = "1st"
+    @State private var chord = "D"
+    @State private var position = "default"
     @State private var showingChordPicker = false
+    @State private var inverse = false
+    @State private var fingering = ExactFingering(encoded: "0.0.0.0", stringCount: 4)!
+    @State private var fretWindow = 1
 
     @State private var instrumentHandoffProgress: CGFloat = 0
     @State private var instrumentHandoffVisible = false
@@ -22,9 +25,8 @@ struct ContentView: View {
         store.positions(for: instrument, chord: chord)
     }
 
-    private var shape: ChordShape {
+    private var shape: ChordShape? {
         store.library.shape(instrument: instrument, chord: chord, position: position)
-            ?? ChordShape(encoded: "0.2.3.2")
     }
 
     private var accent: Color {
@@ -55,24 +57,36 @@ struct ContentView: View {
                     instrumentSelector
                         .padding(.top, 14)
 
-                    chordSearch
-                        .padding(.top, 16)
+                    Picker("Lookup mode", selection: $inverse) {
+                        Text("By name").tag(false)
+                        Text("By fingering").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .padding(.top, 16)
+                    .disabled(store.instruments.isEmpty)
 
-                    chordIdentity
-                        .padding(.top, 28)
-
-                    ChordDiagram(
-                        shape: shape,
-                        position: position,
-                        accent: accent,
-                        instrument: instrument
-                    )
-                    .frame(height: 320)
-                    .padding(.top, 24)
-
-                    if !availablePositions.isEmpty {
-                        positionSelector
-                            .padding(.top, 22)
+                    if store.instruments.isEmpty {
+                        Text("Reviewed chord library unavailable")
+                            .foregroundStyle(cream)
+                            .padding(.vertical, 28)
+                    } else if inverse {
+                        inverseBoard
+                            .padding(.top, 24)
+                    } else {
+                        chordSearch.padding(.top, 16)
+                        chordIdentity.padding(.top, 28)
+                        if let shape = shape {
+                            ChordDiagram(shape: shape, position: position, accent: accent, instrument: instrument)
+                                .frame(height: max(320, CGFloat(shape.visibleFrets) * 48 + 122))
+                                .padding(.top, 24)
+                        } else {
+                            Text("This reviewed shape is unavailable.")
+                                .foregroundStyle(warmGray)
+                                .padding(.vertical, 20)
+                        }
+                        if !availablePositions.isEmpty {
+                            positionSelector.padding(.top, 22)
+                        }
                     }
 
                     syncFooter
@@ -89,15 +103,23 @@ struct ContentView: View {
             await store.refresh()
             normalizeSelection()
         }
+        .onChange(of: inverse) { enabled in
+            if enabled {
+                fingering = shape?.exact ?? ExactFingering(encoded: "0.0.0.0", stringCount: 4)!
+                fretWindow = shape?.baseFret ?? 1
+            }
+        }
         .onChange(of: instrument) { _ in
+            fingering = ExactFingering(encoded: "0.0.0.0", stringCount: 4)!
+            fretWindow = 1
             if let first = availableChords.first {
                 chord = first
             }
-            position = store.positions(for: instrument, chord: chord).first ?? "1st"
+            position = store.positions(for: instrument, chord: chord).first ?? "default"
             triggerInstrumentHandoff()
         }
         .onChange(of: chord) { _ in
-            position = availablePositions.first ?? "1st"
+            position = availablePositions.first ?? "default"
         }
         .sheet(isPresented: $showingChordPicker) {
             ChordPickerSheet(
@@ -193,6 +215,7 @@ struct ContentView: View {
         .buttonStyle(.plain)
         .accessibilityLabel("Search chords")
         .accessibilityValue(chord)
+        .disabled(availableChords.isEmpty)
     }
 
     private var chordIdentity: some View {
@@ -217,24 +240,61 @@ struct ContentView: View {
                 .tracking(1)
                 .foregroundStyle(warmGray)
 
-            HStack(spacing: 8) {
-                ForEach(Array(availablePositions.enumerated()), id: \.element) { index, item in
+            ScrollView(.horizontal, showsIndicators: false) {
+              HStack(spacing: 8) {
+                ForEach(availablePositions, id: \.self) { item in
                     Button {
                         position = item
                     } label: {
-                        Text("\(index + 1)")
+                        Text(item == "default" ? "Default" : item)
                             .font(.system(size: 15, weight: .bold))
                             .foregroundStyle(position == item ? Color(red: 24 / 255, green: 22 / 255, blue: 19 / 255) : cream)
-                            .frame(width: availablePositions.count == 1 ? 72 : nil)
-                            .frame(maxWidth: availablePositions.count == 1 ? nil : .infinity)
+                            .padding(.horizontal, 14)
                             .frame(height: 42)
                             .background(position == item ? accent : surface)
                             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Position \(index + 1)")
+                    .accessibilityLabel(item == "default" ? "Default fingering" : "Position \(item)")
                 }
+              }
             }
+        }
+    }
+
+    private var inverseBoard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Tap one fret per string. Tap it again to open; × mutes.")
+                .font(.subheadline)
+                .foregroundStyle(warmGray)
+            HStack {
+                Button("Lower frets") { fretWindow = max(1, fretWindow - 4) }
+                    .disabled(fretWindow == 1)
+                Spacer()
+                Text("Frets \(fretWindow)–\(fretWindow + 3)")
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(cream)
+                Spacer()
+                Button("Higher frets") { fretWindow += 4 }
+                    .disabled(fretWindow >= 21)
+            }
+            .font(.caption)
+            .tint(accent)
+            InteractiveFretboard(fingering: $fingering, baseFret: fretWindow,
+                                 tuning: store.library.tuning[instrument] ?? [], accent: accent)
+            let labels = store.library.labels(instrument: instrument, fingering: fingering)
+            Text(labels.isEmpty ? "Custom shape / not found" : labels.joined(separator: " / "))
+                .font(.title2.bold())
+                .foregroundStyle(cream)
+                .accessibilityLabel(labels.isEmpty ? "Custom shape, not found in reviewed library" : "Matching chords: " + labels.joined(separator: ", "))
+            Text("Exact matches in the reviewed Cuatro subset only.")
+                .font(.caption)
+                .foregroundStyle(warmGray)
+            Button("Clear fingering") {
+                fingering = ExactFingering(encoded: "0.0.0.0", stringCount: 4)!
+                fretWindow = 1
+            }
+            .tint(accent)
         }
     }
 
@@ -267,9 +327,9 @@ struct ContentView: View {
         case .updated:
             return "Library updated"
         case .offline:
-            return "Chord library available offline"
+            return "Reviewed Cuatro subset • offline"
         case .failed:
-            return "Chord library available offline"
+            return "Reviewed library unavailable"
         }
     }
 
@@ -388,7 +448,7 @@ struct ContentView: View {
 
         let positions = store.positions(for: instrument, chord: chord)
         if !positions.contains(position) {
-            position = positions.first ?? "1st"
+            position = positions.first ?? "default"
         }
     }
 }
@@ -533,7 +593,7 @@ private struct ChordDiagram: View {
     let accent: Color
     let instrument: String
 
-    private let visibleFrets = 4
+    private var visibleFrets: Int { shape.visibleFrets }
 
     private var isSixString: Bool {
         shape.strings.count == 6
@@ -644,7 +704,7 @@ private struct ChordDiagram: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Chord diagram")
+        .accessibilityLabel("Chord diagram, " + shape.exact.encoded)
     }
 
     private var positionNumber: String {

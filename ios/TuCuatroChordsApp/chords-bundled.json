@@ -1,28 +1,1000 @@
 {
-  "version": "bundled-2026-09-27",
-  "updated_at": "2026-09-27T00:00:00Z",
-  "source_hash": "bundled-prototype-2026-09-27",
-  "instruments": {
-    "cuatro": {
-      "A": "0.2.3.2",
-      "Bb": "1.3.4.3",
-      "C": "0.0.0.3",
-      "D": "2.2.2.0",
-      "E": "4.4.4.2",
-      "F": "2.0.1.0",
-      "G": "0.2.3.2",
-      "Am": "2.0.0.0"
-    }
+  "schema": "tucuatro-reviewed-exact-shapes-v1",
+  "stage": "PRIVATE BOUNDED DATA HANDOFF; shape-level teacher acceptance per cited sources; derived name/position associations require Music acceptance; not full production library",
+  "source": {
+    "repository": "tucuatro/tucuatro-chords",
+    "commit": "7df3269212cf45f48e73acceb032cafc9ad237d6",
+    "blobs": {
+      "js/object.chords.js": "614a5d82f6a0a80021bf10c808891ac424e278ad",
+      "js/object.chords.positions.js": "5b59f186f20afe9ed8803c796461bee9e1384299",
+      "js/chords.calculator.js": "ac2aee5276c0d1c111f73678643b4d65e9a3e79b",
+      "tucuatro-chords.php": "df1df1514670131e121a3ddd9cd1329429789e47",
+      "inc/class.chordsjson.php": "e4713489d6fb59171305867b000291bfb5b30b96"
+    },
+    "privateCandidateBlob": "216a7163fe8b78276e5067cb1fbc40ea02afb8bc",
+    "inventorySource": "operations/wp-rest-preflight/focus_two_chords.py EXPECTED_CODES at af162471984adde5ff4fa324caf141cd08e4db4a",
+    "authority": [
+      "https://github.com/tucuatro/tucuatro-ai-comms/issues/324#issuecomment-7197423830",
+      "https://github.com/tucuatro/tucuatro-ai-comms/issues/324#issuecomment-7199238740",
+      "https://github.com/tucuatro/tucuatro-ai-comms/issues/324#issuecomment-7195281799",
+      "https://github.com/tucuatro/tucuatro-ai-comms/issues/368"
+    ]
   },
-  "positions": {
-    "cuatro": {
-      "A": {
-        "1st": "0.2.3.2",
-        "2nd": "4.2.3.2",
-        "3rd": "0.7.7.5",
-        "4th": "7.7.7.5",
-        "5th": "4.2.3.5"
-      }
+  "tuning": {
+    "cuatro": [
+      "A3",
+      "D4",
+      "F#4",
+      "B3"
+    ],
+    "guitar": [
+      "E2",
+      "A2",
+      "D3",
+      "G3",
+      "B3",
+      "E4"
+    ],
+    "ukulele": [
+      "G4",
+      "C4",
+      "E4",
+      "A4"
+    ],
+    "cavaquinho": [
+      "D4",
+      "G4",
+      "B4",
+      "D5"
+    ],
+    "bandola": [
+      "A3",
+      "D4",
+      "A4",
+      "E5"
+    ]
+  },
+  "instrumentScope": [
+    "cuatro"
+  ],
+  "contract": {
+    "tokens": "one per string in listed order; absolute nonnegative decimal fret, 0 open, x mute, blank unavailable; reject missing/malformed tokens; never clamp fret",
+    "webReverse": "buildReverseLibrary uses only chords_to_numeric default values, exact dot string, no pitch inference or alternate lookup. getBoardNumeric uses first active data-number or 0. Retap clears to open. Current web scores no slash +30, no 5 +15, no b +6, no # +3, major +40, minor +35, 7 +28, maj7/m7 +24, minus 0.2 per char; highest score first, ties insertion order. Unknown Custom shape. Current alias selector defect has separately tested private correction.",
+    "nativeReverse": "Index all and only reviewed rows and associated labels after Music acceptance. Preserve labels and original position provenance, deduplicate repeated shapes per label, show multiple legitimate matches, unknown means custom within approved subset not theoretical impossibility. Do not map alternate to fake 1st; allow chosen available reviewed position or hide label until native UI supports it. No fallback to A, no use of legacy remote or cache absent matching verified manifest/hash and scope.",
+    "publication": "No web deployment needed for offline snapshot; PHP public exporter depends on JS files and hash, but app can consume pinned checked private snapshot directly. Do not replace live or broaden release. Other instruments tuning metadata only; no verified grip export."
+  },
+  "counts": {
+    "reviewedShapes": 24,
+    "labelShapeAssociations": 70,
+    "excludedPitchMismatches": 0
+  },
+  "rows": [
+    {
+      "encoded": "4.2.1.x",
+      "pitchClasses": [
+        1,
+        4,
+        7
+      ],
+      "entries": [
+        {
+          "label": "C#dim",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": true
+        },
+        {
+          "label": "Dbdim",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": true
+        }
+      ]
+    },
+    {
+      "encoded": "3.1.3.1",
+      "pitchClasses": [
+        0,
+        3,
+        9
+      ],
+      "entries": [
+        {
+          "label": "Adim",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        }
+      ]
+    },
+    {
+      "encoded": "4.2.4.2",
+      "pitchClasses": [
+        1,
+        4,
+        10
+      ],
+      "entries": [
+        {
+          "label": "A#dim",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "Bbdim",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        }
+      ]
+    },
+    {
+      "encoded": "5.0.5.6",
+      "pitchClasses": [
+        2,
+        5,
+        11
+      ],
+      "entries": [
+        {
+          "label": "Bdim",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        }
+      ]
+    },
+    {
+      "encoded": "3.4.0.4",
+      "pitchClasses": [
+        0,
+        3,
+        6
+      ],
+      "entries": [
+        {
+          "label": "Cdim",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        }
+      ]
+    },
+    {
+      "encoded": "7.5.7.5",
+      "pitchClasses": [
+        1,
+        4,
+        7
+      ],
+      "entries": [
+        {
+          "label": "C#dim",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "Dbdim",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd"
+          ],
+          "sourceDefault": false
+        }
+      ]
+    },
+    {
+      "encoded": "8.6.8.6",
+      "pitchClasses": [
+        2,
+        5,
+        8
+      ],
+      "entries": [
+        {
+          "label": "Ddim",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        }
+      ]
+    },
+    {
+      "encoded": "0.4.0.4",
+      "pitchClasses": [
+        3,
+        6,
+        9
+      ],
+      "entries": [
+        {
+          "label": "D#dim",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "Ebdim",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        }
+      ]
+    },
+    {
+      "encoded": "10.8.10.8",
+      "pitchClasses": [
+        4,
+        7,
+        10
+      ],
+      "entries": [
+        {
+          "label": "Edim",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        }
+      ]
+    },
+    {
+      "encoded": "0.7.6.7",
+      "pitchClasses": [
+        0,
+        6,
+        9
+      ],
+      "entries": [
+        {
+          "label": "F#dim",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "Gbdim",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        }
+      ]
+    },
+    {
+      "encoded": "10.8.7.8",
+      "pitchClasses": [
+        1,
+        7,
+        10
+      ],
+      "entries": [
+        {
+          "label": "Gdim",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        }
+      ]
+    },
+    {
+      "encoded": "2.0.2.3",
+      "pitchClasses": [
+        2,
+        8,
+        11
+      ],
+      "entries": [
+        {
+          "label": "G#dim",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "Abdim",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        }
+      ]
+    },
+    {
+      "encoded": "0.1.0.1",
+      "pitchClasses": [
+        0,
+        3,
+        6,
+        9
+      ],
+      "entries": [
+        {
+          "label": "Adim7",
+          "position": "1st",
+          "sourcePositions": [
+            "1st",
+            "3rd"
+          ],
+          "sourceDefault": true
+        },
+        {
+          "label": "Cdim7",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": true
+        },
+        {
+          "label": "D#dim7",
+          "position": "3rd",
+          "sourcePositions": [
+            "3rd"
+          ],
+          "sourceDefault": true
+        },
+        {
+          "label": "F#dim7",
+          "position": "3rd",
+          "sourcePositions": [
+            "3rd"
+          ],
+          "sourceDefault": true
+        },
+        {
+          "label": "Ebdim7",
+          "position": "3rd",
+          "sourcePositions": [
+            "3rd"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "Gbdim7",
+          "position": "3rd",
+          "sourcePositions": [
+            "3rd"
+          ],
+          "sourceDefault": false
+        }
+      ]
+    },
+    {
+      "encoded": "1.2.1.2",
+      "pitchClasses": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "entries": [
+        {
+          "label": "A#dim7",
+          "position": "1st",
+          "sourcePositions": [
+            "1st",
+            "3rd"
+          ],
+          "sourceDefault": true
+        },
+        {
+          "label": "C#dim7",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": true
+        },
+        {
+          "label": "Edim7",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": true
+        },
+        {
+          "label": "Gdim7",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": true
+        },
+        {
+          "label": "Bbdim7",
+          "position": "1st",
+          "sourcePositions": [
+            "1st",
+            "3rd"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "Dbdim7",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": false
+        }
+      ]
+    },
+    {
+      "encoded": "2.3.2.3",
+      "pitchClasses": [
+        2,
+        5,
+        8,
+        11
+      ],
+      "entries": [
+        {
+          "label": "Bdim7",
+          "position": "1st",
+          "sourcePositions": [
+            "1st",
+            "3rd"
+          ],
+          "sourceDefault": true
+        },
+        {
+          "label": "Ddim7",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": true
+        },
+        {
+          "label": "Fdim7",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": true
+        },
+        {
+          "label": "G#dim7",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": true
+        },
+        {
+          "label": "Abdim7",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": false
+        }
+      ]
+    },
+    {
+      "encoded": "3.4.3.4",
+      "pitchClasses": [
+        0,
+        3,
+        6,
+        9
+      ],
+      "entries": [
+        {
+          "label": "Adim7",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "4th"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "Cdim7",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "D#dim7",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "Ebdim7",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "F#dim7",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "Gbdim7",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": false
+        }
+      ]
+    },
+    {
+      "encoded": "4.5.4.5",
+      "pitchClasses": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "entries": [
+        {
+          "label": "A#dim7",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "4th"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "Bbdim7",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "4th"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "C#dim7",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "Dbdim7",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "Edim7",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "Gdim7",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        }
+      ]
+    },
+    {
+      "encoded": "5.6.5.6",
+      "pitchClasses": [
+        2,
+        5,
+        8,
+        11
+      ],
+      "entries": [
+        {
+          "label": "Bdim7",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "4th"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "Ddim7",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "Fdim7",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "G#dim7",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "Abdim7",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "3rd"
+          ],
+          "sourceDefault": false
+        }
+      ]
+    },
+    {
+      "encoded": "6.7.6.7",
+      "pitchClasses": [
+        0,
+        3,
+        6,
+        9
+      ],
+      "entries": [
+        {
+          "label": "Adim7",
+          "position": "5th",
+          "sourcePositions": [
+            "5th"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "Cdim7",
+          "position": "4th",
+          "sourcePositions": [
+            "4th"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "D#dim7",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "4th"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "Ebdim7",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "4th"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "F#dim7",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "4th"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "Gbdim7",
+          "position": "2nd",
+          "sourcePositions": [
+            "2nd",
+            "4th"
+          ],
+          "sourceDefault": false
+        }
+      ]
+    },
+    {
+      "encoded": "2.3.2.4",
+      "pitchClasses": [
+        3,
+        5,
+        8,
+        11
+      ],
+      "entries": [
+        {
+          "label": "G#m6",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": true
+        },
+        {
+          "label": "Abm6",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": true
+        },
+        {
+          "label": "Fm7b5",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": true
+        }
+      ]
+    },
+    {
+      "encoded": "1.0.0.3",
+      "pitchClasses": [
+        2,
+        6,
+        10
+      ],
+      "entries": [
+        {
+          "label": "A#aug",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": true
+        },
+        {
+          "label": "Daug",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": true
+        },
+        {
+          "label": "F#aug",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": true
+        },
+        {
+          "label": "Bbaug",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": false
+        },
+        {
+          "label": "Gbaug",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": false
+        }
+      ]
+    },
+    {
+      "encoded": "2.3.5.3",
+      "pitchClasses": [
+        2,
+        5,
+        11
+      ],
+      "entries": [
+        {
+          "label": "Bdim",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": true
+        }
+      ]
+    },
+    {
+      "encoded": "0.0.0.3",
+      "pitchClasses": [
+        2,
+        6,
+        9
+      ],
+      "entries": [
+        {
+          "label": "D",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": true
+        }
+      ]
+    },
+    {
+      "encoded": "1.1.1.4",
+      "pitchClasses": [
+        3,
+        7,
+        10
+      ],
+      "entries": [
+        {
+          "label": "D#",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": true
+        },
+        {
+          "label": "Eb",
+          "position": "1st",
+          "sourcePositions": [
+            "1st"
+          ],
+          "sourceDefault": true
+        }
+      ]
     }
-  }
+  ],
+  "excluded": [],
+  "fixtures": [
+    {
+      "instrument": "cuatro",
+      "encoded": "2.3.5.3",
+      "expectedLabels": [
+        "Bdim"
+      ]
+    },
+    {
+      "instrument": "cuatro",
+      "encoded": "4.2.1.x",
+      "expectedLabels": [
+        "C#dim",
+        "Dbdim"
+      ]
+    },
+    {
+      "instrument": "cuatro",
+      "encoded": "7.5.7.5",
+      "expectedLabels": [
+        "C#dim",
+        "Dbdim"
+      ]
+    },
+    {
+      "instrument": "cuatro",
+      "encoded": "5.0.5.6",
+      "expectedLabels": [
+        "Bdim"
+      ]
+    },
+    {
+      "instrument": "cuatro",
+      "encoded": "0.0.0.3",
+      "expectedLabels": [
+        "D"
+      ]
+    },
+    {
+      "instrument": "cuatro",
+      "encoded": "1.1.1.4",
+      "expectedLabels": [
+        "D#",
+        "Eb"
+      ]
+    },
+    {
+      "instrument": "cuatro",
+      "encoded": "0.1.0.1",
+      "expectedLabels": [
+        "Adim7",
+        "Cdim7",
+        "D#dim7",
+        "Ebdim7",
+        "F#dim7",
+        "Gbdim7"
+      ]
+    },
+    {
+      "instrument": "cuatro",
+      "encoded": "3.4.3.4",
+      "expectedLabels": [
+        "Adim7",
+        "Cdim7",
+        "D#dim7",
+        "Ebdim7",
+        "F#dim7",
+        "Gbdim7"
+      ]
+    },
+    {
+      "instrument": "cuatro",
+      "encoded": "4.2.1.0",
+      "expectedLabels": [],
+      "note": "Not equivalent to C#dim: B open. Unmatched in bounded approved export; may have other labels in full library."
+    },
+    {
+      "instrument": "cuatro",
+      "encoded": "x.x.x.x",
+      "expectedLabels": [],
+      "note": "No sounding chord; custom shape."
+    }
+  ]
 }
