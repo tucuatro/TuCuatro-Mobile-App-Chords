@@ -58,6 +58,8 @@ struct ContentView: View {
                         }
                     }
 
+                    privacyPolicyLink
+                        .padding(.top, 12)
                 }
                 .padding(.bottom, 28)
                 .frame(maxWidth: 440)
@@ -82,6 +84,25 @@ struct ContentView: View {
                 }
             )
             .preferredColorScheme(.dark)
+        }
+    }
+
+    // Open the public policy only when explicitly requested by the musician.
+    // The chord library remains fully offline, including when this link is unavailable.
+    @ViewBuilder
+    private var privacyPolicyLink: some View {
+        if let url = URL(string: "https://tucuatro.com/privacy-policy/") {
+            Link(destination: url) {
+                Text("Privacy Policy")
+                    .font(.footnote)
+                    .underline()
+                    .foregroundStyle(warmGray)
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity)
         }
     }
 
