@@ -7,6 +7,7 @@ struct ContentView: View {
     @State private var instrument = "cuatro"
     @State private var showingChordPicker = false
     @State private var board = ChordBoardState()
+    @ScaledMetric(relativeTo: .subheadline) private var aliasRowHeight: CGFloat = 22
 
     @State private var instrumentHandoffProgress: CGFloat = 0
     @State private var instrumentHandoffVisible = false
@@ -134,37 +135,23 @@ struct ContentView: View {
     }
 
     private var instrumentSelector: some View {
-        Menu {
-            ForEach(store.instruments, id: \.self) { item in
-                Button(displayName(for: item)) {
-                    instrument = item
+        Group {
+            if store.instruments.count > 1 {
+                Menu {
+                    ForEach(store.instruments, id: \.self) { item in
+                        Button(displayName(for: item)) {
+                            instrument = item
+                        }
+                    }
+                } label: {
+                    instrumentLabel(showsChevron: true)
                 }
+                .buttonStyle(.plain)
+            } else {
+                instrumentLabel(showsChevron: false)
+                    .accessibilityElement(children: .combine)
             }
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: instrumentSymbol)
-                    .font(.headline)
-                    .foregroundStyle(accent)
-                    .opacity(instrumentPresentationOpacity)
-
-                Text(instrumentDisplayName)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(cream)
-                    .lineLimit(1)
-                    .opacity(instrumentPresentationOpacity)
-
-                Spacer()
-
-                Image(systemName: "chevron.down")
-                    .font(.caption.bold())
-                    .foregroundStyle(warmGray)
-            }
-            .padding(.horizontal, 16)
-            .frame(height: 48)
-            .background(surface)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
-        .buttonStyle(.plain)
         .overlay(alignment: .trailing) {
             if instrumentHandoffVisible && !reduceMotion {
                 InstrumentHandoffTrace(progress: instrumentHandoffProgress)
@@ -175,6 +162,33 @@ struct ContentView: View {
                     .accessibilityHidden(true)
             }
         }
+    }
+
+    private func instrumentLabel(showsChevron: Bool) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: instrumentSymbol)
+                .font(.headline)
+                .foregroundStyle(accent)
+                .opacity(instrumentPresentationOpacity)
+
+            Text(instrumentDisplayName)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(cream)
+                .lineLimit(1)
+                .opacity(instrumentPresentationOpacity)
+
+            Spacer()
+
+            if showsChevron {
+                Image(systemName: "chevron.down")
+                    .font(.caption.bold())
+                    .foregroundStyle(warmGray)
+            }
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 48)
+        .background(surface)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private var chordSearch: some View {
@@ -205,23 +219,34 @@ struct ContentView: View {
 
     private var chordIdentity: some View {
         let aliases = board.matches(instrument: instrument, library: store.library).filter { $0 != displayedChord }
+        let detail = displayedChord == nil ? "No match in this library" : aliases.joined(separator: " / ")
+
         return VStack(alignment: .leading, spacing: 4) {
+            // Reserve the same title height even for a long alias or an unknown grip.
             Text(displayedChord ?? "Custom shape")
-                .font(.system(size: displayedChord == nil ? 36 : 60, weight: .bold, design: .rounded))
+                .font(.system(size: 60, weight: .bold, design: .rounded))
                 .tracking(-1.5)
                 .foregroundStyle(cream)
-                .lineLimit(2)
-                .minimumScaleFactor(0.65)
-            if !aliases.isEmpty {
-                Text(aliases.joined(separator: " / "))
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(height: 72, alignment: .leading)
+
+            // Keep the fretboard stationary. Long alias lists scroll sideways,
+            // rather than inserting extra vertical lines; empty lists reserve one row.
+            ScrollView(.horizontal, showsIndicators: false) {
+                Text(detail.isEmpty ? " " : detail)
                     .font(.subheadline)
                     .foregroundStyle(warmGray)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .accessibilityLabel(displayedChord == nil ? detail : "Also known as " + aliases.joined(separator: ", "))
             }
-            Text(displayedChord == nil ? "No match in this library" : instrumentDisplayName)
-                .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(warmGray)
+            .id(detail)
+            .frame(height: aliasRowHeight)
+            .opacity(detail.isEmpty ? 0 : 1)
+            .accessibilityHidden(detail.isEmpty)
         }
-        .accessibilityElement(children: .combine)
     }
 
     private var positionSelector: some View {
@@ -268,11 +293,12 @@ struct ContentView: View {
                 .accessibilityLabel("Lower frets")
                 Spacer()
                 VStack(spacing: 2) {
-                    if let displayedPosition {
-                        Text("\(displayedPosition) position")
-                            .font(.subheadline.bold())
-                            .foregroundStyle(cream)
-                    }
+                    Text(displayedPosition.map { "\($0) position" } ?? " ")
+                        .font(.subheadline.bold())
+                        .foregroundStyle(cream)
+                        .lineLimit(1)
+                        .opacity(displayedPosition == nil ? 0 : 1)
+                        .accessibilityHidden(displayedPosition == nil)
                     Text("Frets \(board.baseFret)–\(last)")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(warmGray)
