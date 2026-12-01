@@ -5,13 +5,8 @@ struct ContentView: View {
     @StateObject private var store = ChordStore()
 
     @State private var instrument = "cuatro"
-    @State private var chord = "D"
-    @State private var position = "default"
     @State private var showingChordPicker = false
-    @State private var inverse = false
-    @State private var fingering = ExactFingering(encoded: "0.0.0.0", stringCount: 4)!
-    @State private var fretWindow = 1
-    @State private var inverseSeed: ExactFingering?
+    @State private var board = ChordBoardState()
 
     @State private var instrumentHandoffProgress: CGFloat = 0
     @State private var instrumentHandoffVisible = false
@@ -22,12 +17,17 @@ struct ContentView: View {
         store.chords(for: instrument)
     }
 
-    private var availablePositions: [String] {
-        store.positions(for: instrument, chord: chord)
+    private var displayedChord: String? {
+        board.primaryLabel(instrument: instrument, library: store.library)
     }
 
-    private var shape: ChordShape? {
-        store.library.shape(instrument: instrument, chord: chord, position: position)
+    private var availablePositions: [String] {
+        guard let displayedChord else { return [] }
+        return store.positions(for: instrument, chord: displayedChord)
+    }
+
+    private var displayedPosition: String? {
+        board.numberedPosition(instrument: instrument, library: store.library)
     }
 
     private var accent: Color {
@@ -58,35 +58,28 @@ struct ContentView: View {
                     instrumentSelector
                         .padding(.top, 14)
 
-                    Picker("Lookup mode", selection: $inverse) {
-                        Text("By name").tag(false)
-                        Text("By fingering").tag(true)
-                    }
-                    .pickerStyle(.segmented)
-                    .padding(.top, 16)
-                    .disabled(store.instruments.isEmpty)
-
                     if store.instruments.isEmpty {
-                        Text("Reviewed chord library unavailable")
+                        Text("Chord library unavailable")
                             .foregroundStyle(cream)
                             .padding(.vertical, 28)
-                    } else if inverse {
-                        inverseBoard
-                            .padding(.top, 24)
                     } else {
                         chordSearch.padding(.top, 16)
-                        chordIdentity.padding(.top, 28)
-                        if let shape = shape {
-                            ChordDiagram(shape: shape, position: position, accent: accent, instrument: instrument)
-                                .frame(height: max(320, CGFloat(shape.visibleFrets) * 48 + 122))
-                                .padding(.top, 24)
+                        if let current = board.fingering(instrument: instrument, library: store.library) {
+                            chordIdentity.padding(.top, 24)
+                            editableBoard(current).padding(.top, 16)
+                            if !availablePositions.isEmpty {
+                                positionSelector.padding(.top, 16)
+                            }
+                            Button("Clear fingering") {
+                                board.clear(instrument: instrument, library: store.library)
+                            }
+                            .frame(minHeight: 44)
+                            .tint(accent)
+                            .padding(.top, 8)
                         } else {
-                            Text("This reviewed shape is unavailable.")
+                            Text("This chord is unavailable.")
                                 .foregroundStyle(warmGray)
-                                .padding(.vertical, 20)
-                        }
-                        if !availablePositions.isEmpty {
-                            positionSelector.padding(.top, 22)
+                                .padding(.vertical, 24)
                         }
                     }
 
@@ -104,38 +97,20 @@ struct ContentView: View {
             await store.refresh()
             normalizeSelection()
         }
-        .onChange(of: inverse) { enabled in
-            if enabled {
-                let seed = shape?.exact ?? ExactFingering(encoded: "0.0.0.0", stringCount: 4)!
-                if inverseSeed != seed {
-                    fingering = seed
-                    fretWindow = min(21, max(1, shape?.baseFret ?? 1))
-                    inverseSeed = seed
-                }
-            }
-        }
         .onChange(of: instrument) { _ in
-            inverseSeed = nil
-            fingering = ExactFingering(encoded: "0.0.0.0", stringCount: 4)!
-            fretWindow = 1
             if let first = availableChords.first {
-                chord = first
+                board.load(first, instrument: instrument, library: store.library)
             }
-            position = store.positions(for: instrument, chord: chord).first ?? "default"
             triggerInstrumentHandoff()
-        }
-        .onChange(of: chord) { _ in
-            inverseSeed = nil
-            position = availablePositions.first ?? "default"
-        }
-        .onChange(of: position) { _ in
-            inverseSeed = nil
         }
         .sheet(isPresented: $showingChordPicker) {
             ChordPickerSheet(
                 chords: availableChords,
-                selection: $chord,
-                accent: accent
+                selection: displayedChord,
+                accent: accent,
+                onSelect: { name in
+                    board.load(name, instrument: instrument, library: store.library)
+                }
             )
             .presentationDetents([.medium, .large])
         }
@@ -224,90 +199,115 @@ struct ContentView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Search chords")
-        .accessibilityValue(chord)
+        .accessibilityValue(displayedChord ?? "Custom shape")
         .disabled(availableChords.isEmpty)
     }
 
     private var chordIdentity: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(chord)
-                .font(.system(size: 60, weight: .bold, design: .rounded))
+        let aliases = board.matches(instrument: instrument, library: store.library).filter { $0 != displayedChord }
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(displayedChord ?? "Custom shape")
+                .font(.system(size: displayedChord == nil ? 36 : 60, weight: .bold, design: .rounded))
                 .tracking(-1.5)
                 .foregroundStyle(cream)
-                .lineLimit(1)
+                .lineLimit(2)
                 .minimumScaleFactor(0.65)
-
-            Text(instrumentDisplayName)
+            if !aliases.isEmpty {
+                Text(aliases.joined(separator: " / "))
+                    .font(.subheadline)
+                    .foregroundStyle(warmGray)
+            }
+            Text(displayedChord == nil ? "No match in this library" : instrumentDisplayName)
                 .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(warmGray)
         }
+        .accessibilityElement(children: .combine)
     }
 
     private var positionSelector: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             Text("POSITIONS")
                 .font(.system(size: 12, weight: .bold))
                 .tracking(1)
                 .foregroundStyle(warmGray)
-
             ScrollView(.horizontal, showsIndicators: false) {
-              HStack(spacing: 8) {
-                ForEach(availablePositions, id: \.self) { item in
-                    Button {
-                        position = item
-                    } label: {
-                        Text(item == "default" ? "Default" : item)
-                            .font(.system(size: 15, weight: .bold))
-                            .foregroundStyle(position == item ? Color(red: 24 / 255, green: 22 / 255, blue: 19 / 255) : cream)
-                            .padding(.horizontal, 14)
-                            .frame(height: 42)
-                            .background(position == item ? accent : surface)
-                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                HStack(spacing: 8) {
+                    ForEach(availablePositions, id: \.self) { item in
+                        Button {
+                            if let name = displayedChord {
+                                board.load(name, position: item, instrument: instrument, library: store.library)
+                            }
+                        } label: {
+                            Text(item)
+                                .font(.system(size: 15, weight: .bold))
+                                .foregroundStyle(displayedPosition == item ? Color(red: 24 / 255, green: 22 / 255, blue: 19 / 255) : cream)
+                                .padding(.horizontal, 14)
+                                .frame(height: 44)
+                                .background(displayedPosition == item ? accent : surface)
+                                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Position \(item)")
+                        .accessibilityAddTraits(displayedPosition == item ? .isSelected : [])
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(item == "default" ? "Default fingering" : "Position \(item)")
                 }
-              }
             }
         }
     }
 
-    private var inverseBoard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Tap one fret per string. Tap it again to open; × mutes.")
-                .font(.subheadline)
-                .foregroundStyle(warmGray)
+    private func editableBoard(_ fingering: ExactFingering) -> some View {
+        let last = board.baseFret + board.visibleFrets - 1
+        return VStack(spacing: 8) {
             HStack {
-                Button("Lower frets") { fretWindow = max(1, fretWindow - 4) }
-                    .frame(minHeight: 44)
-                    .disabled(fretWindow == 1)
+                Button {
+                    board.moveWindow(-1)
+                } label: {
+                    Image(systemName: "chevron.left").frame(width: 44, height: 44)
+                }
+                .disabled(board.baseFret == 1)
+                .accessibilityLabel("Lower frets")
                 Spacer()
-                Text("Frets \(fretWindow)–\(fretWindow + 3)")
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(cream)
+                VStack(spacing: 2) {
+                    if let displayedPosition {
+                        Text("\(displayedPosition) position")
+                            .font(.subheadline.bold())
+                            .foregroundStyle(cream)
+                    }
+                    Text("Frets \(board.baseFret)–\(last)")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(warmGray)
+                }
                 Spacer()
-                Button("Higher frets") { fretWindow = min(21, fretWindow + 4) }
-                    .frame(minHeight: 44)
-                    .disabled(fretWindow >= 21)
+                Button {
+                    board.moveWindow(1)
+                } label: {
+                    Image(systemName: "chevron.right").frame(width: 44, height: 44)
+                }
+                .disabled(last >= 24)
+                .accessibilityLabel("Higher frets")
             }
-            .font(.caption)
             .tint(accent)
-            InteractiveFretboard(fingering: $fingering, baseFret: fretWindow,
-                                 tuning: store.library.tuning[instrument] ?? [], accent: accent)
-            let labels = store.library.labels(instrument: instrument, fingering: fingering)
-            Text(labels.isEmpty ? "Custom shape / not found" : labels.joined(separator: " / "))
-                .font(.title2.bold())
-                .foregroundStyle(cream)
-                .accessibilityLabel(labels.isEmpty ? "Custom shape, not found in reviewed library" : "Matching chords: " + labels.joined(separator: ", "))
-            Text("Exact matches in the reviewed Cuatro subset only.")
+
+            ChordDiagram(fingering: fingering, baseFret: board.baseFret,
+                         visibleFrets: board.visibleFrets, accent: accent,
+                         tuning: store.library.tuning[instrument] ?? []) { index, state in
+                board.select(state, string: index, instrument: instrument, library: store.library)
+            }
+            .frame(height: CGFloat(board.visibleFrets) * 50 + 152)
+
+            Text("Tap a fret to change the chord · ○ open · × mute")
                 .font(.caption)
                 .foregroundStyle(warmGray)
-            Button("Clear fingering") {
-                fingering = ExactFingering(encoded: "0.0.0.0", stringCount: 4)!
-                fretWindow = 1
+                .multilineTextAlignment(.center)
+
+            if fingering.strings.contains(where: { state in
+                if case .fret(let fret) = state { return fret < board.baseFret || fret > last }
+                return false
+            }) {
+                Text("Some selected frets are outside this view: \(fingering.encoded)")
+                    .font(.caption)
+                    .foregroundStyle(warmGray)
             }
-            .frame(minHeight: 44)
-            .tint(accent)
         }
     }
 
@@ -340,9 +340,9 @@ struct ContentView: View {
         case .updated:
             return "Library updated"
         case .offline:
-            return "Reviewed Cuatro subset • offline"
+            return "Cuatro library • offline QA"
         case .failed:
-            return "Reviewed library unavailable"
+            return "Chord library unavailable"
         }
     }
 
@@ -453,15 +453,9 @@ struct ContentView: View {
            let firstInstrument = store.instruments.first {
             instrument = firstInstrument
         }
-
-        let chords = store.chords(for: instrument)
-        if !chords.contains(chord), let firstChord = chords.first {
-            chord = firstChord
-        }
-
-        let positions = store.positions(for: instrument, chord: chord)
-        if !positions.contains(position) {
-            position = positions.first ?? "default"
+        if !board.load(board.chord, instrument: instrument, library: store.library),
+           let first = availableChords.first {
+            board.load(first, instrument: instrument, library: store.library)
         }
     }
 }
@@ -521,8 +515,9 @@ private struct InstrumentHandoffTrace: View {
 
 private struct ChordPickerSheet: View {
     let chords: [String]
-    @Binding var selection: String
+    let selection: String?
     let accent: Color
+    let onSelect: (String) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var searchText = ""
@@ -569,7 +564,7 @@ private struct ChordPickerSheet: View {
 
                 List(filteredChords, id: \.self) { chord in
                     Button {
-                        selection = chord
+                        onSelect(chord)
                         dismiss()
                     } label: {
                         HStack {
@@ -600,135 +595,132 @@ private struct ChordPickerSheet: View {
     }
 }
 
+/// The familiar diagram itself is the only editable board.
 private struct ChordDiagram: View {
-    let shape: ChordShape
-    let position: String
+    let fingering: ExactFingering
+    let baseFret: Int
+    let visibleFrets: Int
     let accent: Color
-    let instrument: String
+    let tuning: [String]
+    let onSelect: (Int, ExactFingering.State) -> Void
 
-    private var visibleFrets: Int { shape.visibleFrets }
-
-    private var isSixString: Bool {
-        shape.strings.count == 6
-    }
-
-    private var diagramWidthFactor: CGFloat {
-        isSixString ? 0.88 : 0.42
-    }
+    private let ink = Color(red: 42 / 255, green: 39 / 255, blue: 35 / 255)
+    private let paper = Color(red: 245 / 255, green: 241 / 255, blue: 232 / 255)
 
     var body: some View {
         GeometryReader { proxy in
             let cardWidth = proxy.size.width
-            let diagramWidth = cardWidth * diagramWidthFactor
-            let left = (cardWidth - diagramWidth) / 2
-            let top: CGFloat = 70
-            let bottom: CGFloat = 52
-            let width = diagramWidth
-            let height = max(proxy.size.height - top - bottom, 1)
-            let stringCount = max(shape.strings.count, 2)
-            let stringSpacing = width / CGFloat(stringCount - 1)
-            let fretSpacing = height / CGFloat(visibleFrets)
+            let count = fingering.strings.count
+            let width = min(cardWidth - 44, max(CGFloat(count - 1) * 44, cardWidth * (count == 6 ? 0.88 : 0.42)))
+            let left = (cardWidth - width) / 2
+            let top: CGFloat = 120
+            let height = proxy.size.height - top - 32
+            let spacing = width / CGFloat(max(1, count - 1))
+            let row = height / CGFloat(visibleFrets)
+            let shape = ChordShape(exact: fingering)
 
             ZStack {
-                RoundedRectangle(cornerRadius: 28, style: .continuous)
-                    .fill(Color(red: 245 / 255, green: 241 / 255, blue: 232 / 255))
-
-                HStack {
-                    Text("POSITION \(positionNumber)")
-                        .font(.system(size: 12, weight: .bold))
-                        .tracking(1)
-                        .foregroundStyle(Color(red: 111 / 255, green: 102 / 255, blue: 93 / 255))
-
-                    Spacer()
-                }
-                .padding(.horizontal, 22)
-                .position(x: cardWidth / 2, y: 34)
-
-                ForEach(0..<stringCount, id: \.self) { index in
+                RoundedRectangle(cornerRadius: 28, style: .continuous).fill(paper)
+                ForEach(fingering.strings.indices, id: \.self) { index in
+                    let x = left + CGFloat(index) * spacing
                     Path { path in
-                        let x = left + CGFloat(index) * stringSpacing
                         path.move(to: CGPoint(x: x, y: top))
                         path.addLine(to: CGPoint(x: x, y: top + height))
                     }
-                    .stroke(Color(red: 42 / 255, green: 39 / 255, blue: 35 / 255), lineWidth: 2)
+                    .stroke(ink, lineWidth: 2)
+                    .accessibilityHidden(true)
                 }
-
-                ForEach(0...visibleFrets, id: \.self) { fret in
+                ForEach(0...visibleFrets, id: \.self) { offset in
+                    let y = top + CGFloat(offset) * row
                     Path { path in
-                        let y = top + CGFloat(fret) * fretSpacing
                         path.move(to: CGPoint(x: left, y: y))
                         path.addLine(to: CGPoint(x: left + width, y: y))
                     }
-                    .stroke(
-                        Color(red: 83 / 255, green: 77 / 255, blue: 70 / 255),
-                        lineWidth: fret == 0 && shape.baseFret == 1 ? 5 : 1
-                    )
+                    .stroke(ink.opacity(0.8), lineWidth: offset == 0 && baseFret == 1 ? 5 : 1)
+                    .accessibilityHidden(true)
                 }
-
-                if shape.baseFret > 1 {
-                    Text("\(shape.baseFret)fr")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Color(red: 111 / 255, green: 102 / 255, blue: 93 / 255))
-                        .position(
-                            x: max(left - 24, 16),
-                            y: top + fretSpacing / 2
-                        )
+                if let barre = shape.barreFret {
+                    let absolute = shape.baseFret + barre - 1
+                    if absolute >= baseFret && absolute < baseFret + visibleFrets {
+                        Capsule()
+                            .fill(accent)
+                            .frame(width: width + 6, height: 12)
+                            .position(x: left + width / 2, y: top + (CGFloat(absolute - baseFret) + 0.5) * row)
+                            .accessibilityHidden(true)
+                    }
                 }
-
-                if let barreFret = shape.barreFret {
-                    Capsule()
-                        .fill(accent)
-                        .frame(width: width + 6, height: 12)
-                        .position(
-                            x: left + width / 2,
-                            y: top + (CGFloat(barreFret) - 0.5) * fretSpacing
-                        )
+                ForEach(fingering.strings.indices, id: \.self) { index in
+                    let x = left + CGFloat(index) * spacing
+                    Text(stringName(index))
+                        .font(.caption2.bold())
+                        .foregroundStyle(ink.opacity(0.8))
+                        .position(x: x, y: 16)
+                        .accessibilityHidden(true)
+                    marker(index, .open, width: spacing)
+                        .position(x: x, y: 48)
+                    marker(index, .muted, width: spacing)
+                        .position(x: x, y: 92)
                 }
-
-                ForEach(Array(shape.strings.enumerated()), id: \.offset) { index, state in
-                    let x = left + CGFloat(index) * stringSpacing
-
-                    switch state {
-                    case .muted:
-                        Text("×")
-                            .font(.system(size: 20, weight: .bold))
-                            .foregroundStyle(Color(red: 42 / 255, green: 39 / 255, blue: 35 / 255))
-                            .position(x: x, y: top - 22)
-
-                    case .fret(0):
-                        Circle()
-                            .stroke(Color(red: 42 / 255, green: 39 / 255, blue: 35 / 255), lineWidth: 2)
-                            .frame(width: 13, height: 13)
-                            .position(x: x, y: top - 22)
-
-                    case let .fret(fret):
-                        let displayed = shape.displayFret(for: fret)
-                        if shape.barreFret != displayed {
-                            Circle()
-                                .fill(accent)
-                                .frame(width: 28, height: 28)
-                                .position(
-                                    x: x,
-                                    y: top + (CGFloat(displayed) - 0.5) * fretSpacing
-                                )
-                        }
+                ForEach(0..<visibleFrets, id: \.self) { offset in
+                    let fret = baseFret + offset
+                    let y = top + (CGFloat(offset) + 0.5) * row
+                    Text("\(fret)")
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(ink.opacity(0.65))
+                        .position(x: max(left - spacing / 2 - 9, 12), y: y)
+                        .accessibilityHidden(true)
+                    ForEach(fingering.strings.indices, id: \.self) { index in
+                        fretCell(index, fret, width: spacing, height: row)
+                            .position(x: left + CGFloat(index) * spacing, y: y)
                     }
                 }
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Chord diagram, " + shape.exact.encoded)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Editable chord diagram")
     }
 
-    private var positionNumber: String {
-        switch position {
-        case "1st": return "1"
-        case "2nd": return "2"
-        case "3rd": return "3"
-        case "4th": return "4"
-        case "5th": return "5"
-        default: return position
+    private func stringName(_ index: Int) -> String {
+        tuning.indices.contains(index) ? tuning[index] : "String \(index + 1)"
+    }
+
+    private func marker(_ index: Int, _ state: ExactFingering.State, width: CGFloat) -> some View {
+        let selected = fingering.strings[index] == state
+        return Button {
+            onSelect(index, state)
+        } label: {
+            ZStack {
+                if state == .open {
+                    Circle().stroke(ink.opacity(selected ? 1 : 0.25), lineWidth: selected ? 2 : 1)
+                        .frame(width: 14, height: 14)
+                } else {
+                    Text("×")
+                        .font(.system(size: 20, weight: selected ? .bold : .regular))
+                        .foregroundStyle(ink.opacity(selected ? 1 : 0.25))
+                }
+            }
+            .frame(width: width, height: 44)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel("String \(index + 1), \(stringName(index)), \(state == .open ? "open" : "mute")")
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func fretCell(_ index: Int, _ fret: Int, width: CGFloat, height: CGFloat) -> some View {
+        let selected = fingering.strings[index] == .fret(fret)
+        return Button {
+            onSelect(index, .fret(fret))
+        } label: {
+            Circle()
+                .fill(selected ? accent : Color.clear)
+                .frame(width: 28, height: 28)
+                .frame(width: width, height: height)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("String \(index + 1), \(stringName(index)), fret \(fret)")
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 

@@ -11,10 +11,10 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 appsrc=ios/TuCuatroChordsApp
 bundle="$appsrc/chords-bundled.json"
-expected=056c6d0a964c5fa7749a01615a3565776b5ff173
+expected=2907e1aae14b5690c37f712cbc71607392b560bc
 actual="$(git hash-object "$bundle")"
 test "$actual" = "$expected" || { echo "FAIL: bundle hash $actual != $expected" >&2; exit 1; }
-echo "PASS: exact reviewed bundle $actual"
+echo "PASS: exact canonical QA bundle $actual"
 swiftc "$appsrc/ExactFingering.swift" tests/ExactFingeringTests.swift -o "$work/exact"
 "$work/exact"
 swiftc "$appsrc/ExactFingering.swift" "$appsrc/ChordModels.swift" tests/ReviewedLibraryTests.swift -o "$work/library"

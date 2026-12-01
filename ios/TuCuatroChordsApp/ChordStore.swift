@@ -36,8 +36,7 @@ final class ChordStore: ObservableObject {
     }
 
     func positions(for instrument: String, chord: String) -> [String] {
-        let slots = library.positions[instrument]?[chord] ?? [:]
-        return ChordLibrary.positionOrder.filter { slots[$0] != nil }
+        return library.numberedSlots(instrument: instrument, chord: chord)
     }
 
     func refresh() async {
