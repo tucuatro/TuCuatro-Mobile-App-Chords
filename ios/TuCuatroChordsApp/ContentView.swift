@@ -39,19 +39,16 @@ struct ContentView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     brandLine
-                        .padding(.top, 14)
-
-                    instrumentLabel
-                        .padding(.top, 10)
+                        .padding(.top, 20)
 
                     if !store.instruments.contains(instrument) {
                         Text("Chord library unavailable")
                             .foregroundStyle(cream)
                             .padding(.vertical, 28)
                     } else {
-                        chordSearch.padding(.top, 12)
+                        chordSearch.padding(.top, 24)
                         if let current = board.fingering(instrument: instrument, library: store.library) {
-                            chordIdentity.padding(.top, 16)
+                            chordIdentity.padding(.top, 20)
                             editableBoard(current).padding(.top, 8)
                             positionSelector.padding(.top, 8)
                         } else {
@@ -61,10 +58,8 @@ struct ContentView: View {
                         }
                     }
 
-                    syncFooter
-                        .padding(.top, 18)
-                        .padding(.bottom, 24)
                 }
+                .padding(.bottom, 28)
                 .frame(maxWidth: 440)
                 .padding(.horizontal, 24)
                 .frame(maxWidth: .infinity)
@@ -91,6 +86,7 @@ struct ContentView: View {
     }
 
     private var brandLine: some View {
+        // One quiet, centered brand lockup, not two competing controls.
         HStack(alignment: .center, spacing: 10) {
             Image("TuCuatroMark")
                 .resizable()
@@ -98,14 +94,13 @@ struct ContentView: View {
                 .frame(width: 21, height: 38)
                 .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text("TuCuatro Chords")
                     .font(.system(size: 23, weight: .bold, design: .rounded))
                     .foregroundStyle(cream)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
 
-                // Restrained musical flourish, without replacing the approved logo.
                 Path { path in
                     path.move(to: CGPoint(x: 0, y: 6))
                     path.addCurve(to: CGPoint(x: 108, y: 2),
@@ -115,26 +110,17 @@ struct ContentView: View {
                 .stroke(accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                 .frame(width: 108, height: 8)
                 .accessibilityHidden(true)
-            }
-            Spacer(minLength: 0)
-        }
-        .accessibilityElement(children: .combine)
-    }
 
-    // The launch product is deliberately Cuatro-first; the engine remains instrument-scoped.
-    private var instrumentLabel: some View {
-        Text("Venezuelan Cuatro")
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(cream)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .background(
-                LinearGradient(colors: [Color(red: 0.28, green: 0.19, blue: 0.13), surface],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
-            )
-            .clipShape(Capsule())
-            .overlay(Capsule().strokeBorder(accent.opacity(0.13), lineWidth: 1))
-            .accessibilityAddTraits(.isHeader)
+                Text("Venezuelan Cuatro")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(warmGray)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .center)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 
     private var chordSearch: some View {
@@ -160,7 +146,7 @@ struct ContentView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Search chords")
-        .accessibilityValue(displayedChord ?? String(localized: "Custom shape"))
+        .accessibilityValue(displayedChord ?? String(localized: "Not Found"))
         .disabled(availableChords.isEmpty)
     }
 
@@ -168,28 +154,32 @@ struct ContentView: View {
         let aliases = board.matches(instrument: instrument, library: store.library).filter { $0 != displayedChord }
         let detail = displayedChord == nil ? String(localized: "No match in this library") : aliases.joined(separator: " / ")
 
-        return VStack(alignment: .leading, spacing: 4) {
+        return VStack(alignment: .center, spacing: 4) {
             // Reserve the same title height even for a long alias or an unknown grip.
-            Text(verbatim: displayedChord ?? String(localized: "Custom shape"))
-                .font(.system(size: 60, weight: .bold, design: .rounded))
+            Text(verbatim: displayedChord ?? String(localized: "Not Found"))
+                .font(.system(size: displayedChord == nil ? 36 : 60, weight: .bold, design: .rounded))
                 .tracking(-1.5)
                 .foregroundStyle(cream)
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .frame(height: 68, alignment: .leading)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .frame(height: 68, alignment: .center)
 
             // Keep the fretboard stationary. Long alias lists scroll sideways,
             // rather than inserting extra vertical lines; empty lists reserve one row.
-            ScrollView(.horizontal, showsIndicators: false) {
-                Text(verbatim: detail.isEmpty ? " " : detail)
-                    .font(.subheadline)
-                    .foregroundStyle(warmGray)
-                    .lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
-                    .accessibilityLabel(Text(verbatim: displayedChord == nil ? detail : String(localized: "Also known as \(aliases.joined(separator: ", "))")))
+            GeometryReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    Text(verbatim: detail.isEmpty ? " " : detail)
+                        .font(.subheadline)
+                        .foregroundStyle(warmGray)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .frame(minWidth: proxy.size.width, alignment: .center)
+                        .accessibilityLabel(Text(verbatim: displayedChord == nil ? detail : String(localized: "Also known as \(aliases.joined(separator: ", "))")))
+                }
+                .id(detail)
             }
-            .id(detail)
             .frame(height: aliasRowHeight)
             .opacity(detail.isEmpty ? 0 : 1)
             .accessibilityHidden(detail.isEmpty)
@@ -318,70 +308,12 @@ struct ContentView: View {
         }
     }
 
-    private var syncFooter: some View {
-        HStack(spacing: 8) {
-            Circle()
-                .fill(statusColor)
-                .frame(width: 7, height: 7)
-
-            Text(verbatim: footerStatusText)
-                .font(.system(size: 12))
-                .foregroundStyle(quietGray)
-
-            Spacer()
-
-            Text(shortVersion)
-                .font(.system(size: 12))
-                .foregroundStyle(quietGray)
-        }
-    }
-
-    private var footerStatusText: String {
-        switch store.syncState {
-        case .idle:
-            return String(localized: "Chord library available offline")
-        case .checking:
-            return String(localized: "Checking for updates")
-        case .current:
-            return String(localized: "Library current")
-        case .updated:
-            return String(localized: "Library updated")
-        case .offline:
-            return String(localized: "Cuatro library • offline QA")
-        case .failed:
-            return String(localized: "Chord library unavailable")
-        }
-    }
-
-    private var statusColor: Color {
-        switch store.syncState {
-        case .current, .updated:
-            return Color(red: 102 / 255, green: 184 / 255, blue: 120 / 255)
-        case .checking:
-            return accent
-        case .idle, .offline, .failed:
-            return quietGray
-        }
-    }
-
-    private var shortVersion: String {
-        let raw = store.library.version
-        if raw.hasPrefix("2026.") {
-            return "v" + String(raw.prefix(7))
-        }
-        return raw == "prototype" ? "local" : raw
-    }
-
     private var cream: Color {
         Color(red: 245 / 255, green: 241 / 255, blue: 232 / 255)
     }
 
     private var warmGray: Color {
         Color(red: 175 / 255, green: 166 / 255, blue: 155 / 255)
-    }
-
-    private var quietGray: Color {
-        Color(red: 143 / 255, green: 135 / 255, blue: 126 / 255)
     }
 
     private var surface: Color {
@@ -646,6 +578,13 @@ private struct ChordDiagram: View {
             onSelect(index, state)
         } label: {
             ZStack {
+                // Neutral selection disc clearly distinguishes both open and muted
+                // strings from available, unselected controls. Fretted notes stay orange.
+                Circle()
+                    .fill(selected ? Color(red: 0.77, green: 0.76, blue: 0.73) : Color.clear)
+                    .frame(width: 28, height: 28)
+                    .accessibilityHidden(true)
+
                 if state == .open {
                     Circle().stroke(ink.opacity(selected ? 1 : 0.25), lineWidth: selected ? 2 : 1)
                         .frame(width: 14, height: 14)

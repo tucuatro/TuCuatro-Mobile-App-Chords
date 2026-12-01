@@ -188,17 +188,6 @@
         }
       }
     },
-    "Custom shape": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Digitación libre"
-          }
-        }
-      }
-    },
     "No match in this library": {
       "extractionState": "manual",
       "localizations": {
@@ -448,6 +437,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se encontraron acordes"
+          }
+        }
+      }
+    },
+    "Not Found": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No encontrado"
           }
         }
       }
