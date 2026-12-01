@@ -12,7 +12,11 @@ import Foundation
             for (slot, _) in positions {
                 let shape = library.shape(instrument: "cuatro", chord: name, position: slot)!
                 precondition(library.labels(instrument: "cuatro", fingering: shape.exact).contains(name))
+                var loaded = ChordBoardState()
+                precondition(loaded.load(name, position: slot, instrument: "cuatro", library: library))
+                precondition(loaded.fingering(instrument: "cuatro", library: library) == shape.exact)
                 for fret in shape.pressedFrets {
+                    precondition((loaded.baseFret..<(loaded.baseFret + loaded.visibleFrets)).contains(fret))
                     precondition(shape.baseFret + shape.displayFret(for: fret) - 1 == fret)
                     precondition((1...shape.visibleFrets).contains(shape.displayFret(for: fret)))
                 }
@@ -59,6 +63,18 @@ import Foundation
         precondition(board.baseFret + board.visibleFrets - 1 == 24)
         for _ in 0..<20 { board.moveWindow(-1) }
         precondition(board.baseFret == 1)
+        board.fitSelection(instrument: "cuatro", library: library)
+        precondition(board.baseFret == 2 && board.visibleFrets == 4)
+        precondition(board.fingering(instrument: "cuatro", library: library) == b.exact)
+        board.clear(instrument: "cuatro", library: library)
+        for _ in 0..<20 { board.moveWindow(1) }
+        board.select(.fret(24), string: 3, instrument: "cuatro", library: library)
+        board.fitSelection(instrument: "cuatro", library: library)
+        precondition(board.baseFret == 21 && board.visibleFrets == 4)
+        precondition(board.fingering(instrument: "cuatro", library: library)?.encoded == "0.0.0.24")
+        board.moveWindow(-1)
+        board.fitSelection(instrument: "cuatro", library: library)
+        precondition(board.baseFret == 21 && board.visibleFrets == 4)
         print("PASS: canonical 1876 round trips, real numbered positions, D/D7/A direct editing, aliases/mute, unknown, clear and fret navigation")
     }
 }

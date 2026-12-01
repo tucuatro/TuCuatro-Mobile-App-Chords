@@ -77,7 +77,7 @@ struct ContentView: View {
             await store.refresh()
             normalizeSelection()
         }
-        .sheet(isPresented: $showingChordPicker) {
+        .fullScreenCover(isPresented: $showingChordPicker) {
             ChordPickerSheet(
                 chords: availableChords,
                 selection: displayedChord,
@@ -86,7 +86,7 @@ struct ContentView: View {
                     board.load(name, instrument: instrument, library: store.library)
                 }
             )
-            .presentationDetents([.medium, .large])
+            .preferredColorScheme(.dark)
         }
     }
 
@@ -205,7 +205,8 @@ struct ContentView: View {
                     .foregroundStyle(warmGray)
                     .opacity(availablePositions.isEmpty ? 0 : 1)
                     .accessibilityHidden(availablePositions.isEmpty)
-                Spacer()
+                Spacer(minLength: 8)
+                fretRangeMenu
                 Button("Clear") {
                     board.clear(instrument: instrument, library: store.library)
                 }
@@ -266,40 +267,34 @@ struct ContentView: View {
         }
     }
 
+    // The usual chord positions fit automatically. Keep manual fret browsing
+    // available as a quiet secondary control rather than a large navigation bar.
+    private var fretRangeMenu: some View {
+        let last = board.baseFret + board.visibleFrets - 1
+        return Menu {
+            Button("Lower frets") { board.moveWindow(-1) }
+                .disabled(board.baseFret == 1)
+            Button("Higher frets") { board.moveWindow(1) }
+                .disabled(last >= 24)
+            Button("Show selected frets") {
+                board.fitSelection(instrument: instrument, library: store.library)
+            }
+        } label: {
+            Text("Frets \(board.baseFret)–\(last)")
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(warmGray)
+                .frame(minHeight: 44)
+                .padding(.horizontal, 4)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Fret range")
+        .accessibilityValue(Text("Frets \(board.baseFret)–\(last)"))
+    }
+
     private func editableBoard(_ fingering: ExactFingering) -> some View {
         let last = board.baseFret + board.visibleFrets - 1
         return VStack(spacing: 8) {
-            HStack {
-                Button {
-                    board.moveWindow(-1)
-                } label: {
-                    Image(systemName: "chevron.left").frame(width: 44, height: 44)
-                }
-                .disabled(board.baseFret == 1)
-                .accessibilityLabel("Lower frets")
-                Spacer()
-                VStack(spacing: 2) {
-                    Text(verbatim: displayedPosition.map { positionFullName($0) } ?? " ")
-                        .font(.subheadline.bold())
-                        .foregroundStyle(cream)
-                        .lineLimit(1)
-                        .opacity(displayedPosition == nil ? 0 : 1)
-                        .accessibilityHidden(displayedPosition == nil)
-                    Text("Frets \(board.baseFret)–\(last)")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(warmGray)
-                }
-                Spacer()
-                Button {
-                    board.moveWindow(1)
-                } label: {
-                    Image(systemName: "chevron.right").frame(width: 44, height: 44)
-                }
-                .disabled(last >= 24)
-                .accessibilityLabel("Higher frets")
-            }
-            .tint(accent)
-
             ChordDiagram(fingering: fingering, baseFret: board.baseFret,
                          visibleFrets: board.visibleFrets, accent: accent,
                          tuning: store.library.tuning[instrument] ?? []) { index, state in
@@ -465,14 +460,12 @@ private struct ChordPickerSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var searchText = ""
-    @FocusState private var searchIsFocused: Bool
 
     private var filteredChords: [String] {
-        guard !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            return chords
-        }
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return chords }
         return chords.filter {
-            $0.localizedCaseInsensitiveContains(searchText)
+            $0.localizedCaseInsensitiveContains(query)
         }
     }
 
@@ -486,7 +479,6 @@ private struct ChordPickerSheet: View {
                     TextField("Search chords", text: $searchText)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                        .focused($searchIsFocused)
 
                     if !searchText.isEmpty {
                         Button {
@@ -506,33 +498,51 @@ private struct ChordPickerSheet: View {
                 .padding(.top, 8)
                 .padding(.bottom, 8)
 
-                List(filteredChords, id: \.self) { chord in
-                    Button {
-                        onSelect(chord)
-                        dismiss()
-                    } label: {
-                        HStack {
-                            Text(verbatim: chord)
-                                .foregroundStyle(.primary)
-                            Spacer()
-                            if chord == selection {
-                                Image(systemName: "checkmark")
-                                    .foregroundStyle(accent)
+                // Explicit, full-height vertical scroll region. No sheet detent
+                // or automatic keyboard focus competes with scrolling the catalog.
+                ScrollView(.vertical) {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        if filteredChords.isEmpty {
+                            Text("No chords found")
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding()
+                        }
+                        ForEach(filteredChords, id: \.self) { chord in
+                            Button {
+                                onSelect(chord)
+                                dismiss()
+                            } label: {
+                                HStack {
+                                    Text(verbatim: chord)
+                                        .foregroundStyle(.primary)
+                                    Spacer()
+                                    if chord == selection {
+                                        Image(systemName: "checkmark")
+                                            .foregroundStyle(accent)
+                                    }
+                                }
+                                .padding(.horizontal, 18)
+                                .frame(minHeight: 50)
+                                .contentShape(Rectangle())
                             }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(chord == selection ? .isSelected : [])
+                            Divider().padding(.leading, 18)
                         }
                     }
                 }
-                .listStyle(.plain)
+                .scrollIndicators(.visible)
+                .scrollDismissesKeyboard(.interactively)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityIdentifier("chordSearchResults")
             }
+            .background(Color(red: 18 / 255, green: 17 / 255, blue: 15 / 255).ignoresSafeArea())
             .navigationTitle("Choose Chord")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
                 }
-            }
-            .task {
-                try? await Task.sleep(nanoseconds: 180_000_000)
-                searchIsFocused = true
             }
         }
         .tint(accent)

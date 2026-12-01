@@ -25,7 +25,7 @@ Run on iPhone simulator with Cmd+R. Script validates bundle blob, strict parsing
 | C#dim 1st | 4.2.1.x with explicit mute; alias Dbdim; open B -> unknown |
 | Retap selected fret | Opens same string; different fret replaces |
 | Clear | All four strings open, no stale label |
-| Higher/lower fret arrows | Absolute numbers; preserve selected offscreen frets |
+| Optional fret range menu | No large arrow bar; choose lower/higher frets below board, preserve absolute selected frets; Show selected frets reframes without changing the grip |
 | Source-only Am9 | No fake numbered slot or Default button |
 | Dim7 aliases | All exact matches visible; selected alias preferred |
 | Cold offline, legacy cache | Exact bundled data, no legacy fallback |
@@ -40,3 +40,9 @@ Record exact SHA, Xcode and simulator OS, output and screenshot. Music review, a
 - Compare the warm dark layout with founder-selected second concept. Native vector motif is decorative and low contrast; original approved logo retained, not the generated reinterpretation. No flags or new brand palette.
 - Test English and Spanish (Xcode Edit Scheme → Run → Options → App Language Spanish, then English). Search, positions, clear, open/mute, unknown, alias/status and VoiceOver strings localized; chord symbols and numeric source slots unchanged.
 - Verify 44pt fret-cell height, open/mute hit rows, all positions and Clear reachable, portrait small phones/iPhone 18 Pro/iPad and large text; no alias-driven board shift at fixed fret window. Scrolling remains available on smaller screens. Verify clean build and packaged localization; no new generated image assets.
+
+## Search and fret-navigation simplification — Dec 1
+
+- Tap Search chords: opaque full-screen finder, immediately scroll all 433 names to the end without a keyboard. Tap search field to type; scroll filtered matches, clear search, select an item or Done. Test mouse wheel/trackpad and device touch, keyboard dismissal on drag, and VoiceOver. No auto-focus or medium-detent gesture conflict.
+- Search/select any numbered position: automatically show its full absolute fret span, including the 43 grips spanning more than four frets; no large arrows or duplicate position heading. Manual fret range menu and clear remain below diagram. Reframe an offscreen grip with Show selected frets and verify all four string states are unchanged.
+- Before evaluating the appearance, verify local HEAD matches the new feature commit; stop the old running app, clean build folder and Run. The Dec 1 search feedback screenshot still showed a previous instrument dropdown and subtitle, not the approved concept-2 UI; exact installed revision was unverified.

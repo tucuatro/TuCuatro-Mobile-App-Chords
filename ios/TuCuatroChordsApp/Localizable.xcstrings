@@ -418,6 +418,39 @@
           }
         }
       }
+    },
+    "Fret range": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rango de trastes"
+          }
+        }
+      }
+    },
+    "Show selected frets": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar trastes seleccionados"
+          }
+        }
+      }
+    },
+    "No chords found": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontraron acordes"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

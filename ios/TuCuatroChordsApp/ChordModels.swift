@@ -194,6 +194,14 @@ struct ChordBoardState {
         baseFret = min(max(1, 25 - visibleFrets), max(1, baseFret + direction * visibleFrets))
     }
 
+    /// Reframe the selected grip without changing any string, alias or position.
+    mutating func fitSelection(instrument: String, library: ChordLibrary) {
+        guard let current = fingering(instrument: instrument, library: library) else { return }
+        let shape = ChordShape(exact: current)
+        visibleFrets = shape.visibleFrets
+        baseFret = min(shape.baseFret, max(1, 25 - visibleFrets))
+    }
+
     func matches(instrument: String, library: ChordLibrary) -> [String] {
         guard let current = fingering(instrument: instrument, library: library) else { return [] }
         return library.labels(instrument: instrument, fingering: current)
