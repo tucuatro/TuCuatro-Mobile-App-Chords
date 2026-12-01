@@ -29,8 +29,14 @@ Run on iPhone simulator with Cmd+R. Script validates bundle blob, strict parsing
 | Source-only Am9 | No fake numbered slot or Default button |
 | Dim7 aliases | All exact matches visible; selected alias preferred |
 | Cold offline, legacy cache | Exact bundled data, no legacy fallback |
-| Single instrument | Static instrument header, no misleading menu; multi-instrument menu remains available when additional approved catalogs are loaded |
+| Cuatro-first visual direction | No instrument dropdown; original white mark, warm subtle cuatro curves/four strings, orange flourish, cream traditional editable diagram; no second mode |
 | Narrow/large screens, VoiceOver | Reachable open/mute/fret cells, state, labels; no overlap |
 | A7 to A7M (0.2.1.2 -> 0.2.2.2), unknown, long aliases | Diagram top stays at the same y coordinate within the same fret window; one alias/status row, horizontally scrollable if needed; no repeated instrument name |
 
 Record exact SHA, Xcode and simulator OS, output and screenshot. Music review, all manual gates and physical device acceptance remain separate from source checks. No signing, archive, paid CI or App Store upload.
+
+## Approved visual concept 2 — Dec 1
+
+- Compare the warm dark layout with founder-selected second concept. Native vector motif is decorative and low contrast; original approved logo retained, not the generated reinterpretation. No flags or new brand palette.
+- Test English and Spanish (Xcode Edit Scheme → Run → Options → App Language Spanish, then English). Search, positions, clear, open/mute, unknown, alias/status and VoiceOver strings localized; chord symbols and numeric source slots unchanged.
+- Verify 44pt fret-cell height, open/mute hit rows, all positions and Clear reachable, portrait small phones/iPhone 18 Pro/iPad and large text; no alias-driven board shift at fixed fret window. Scrolling remains available on smaller screens. Verify clean build and packaged localization; no new generated image assets.

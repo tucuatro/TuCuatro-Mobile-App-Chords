@@ -1,0 +1,424 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Venezuelan Cuatro": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuatro venezolano"
+          }
+        }
+      }
+    },
+    "Search chords": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar acorde"
+          }
+        }
+      }
+    },
+    "Choose Chord": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir acorde"
+          }
+        }
+      }
+    },
+    "Done": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
+          }
+        }
+      }
+    },
+    "Clear": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpiar"
+          }
+        }
+      }
+    },
+    "Clear fingering": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpiar digitación"
+          }
+        }
+      }
+    },
+    "POSITIONS": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "POSICIONES"
+          }
+        }
+      }
+    },
+    "1st": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1ra"
+          }
+        }
+      }
+    },
+    "2nd": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2da"
+          }
+        }
+      }
+    },
+    "3rd": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3ra"
+          }
+        }
+      }
+    },
+    "4th": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4ta"
+          }
+        }
+      }
+    },
+    "5th": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5ta"
+          }
+        }
+      }
+    },
+    "1st position": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1ra posición"
+          }
+        }
+      }
+    },
+    "2nd position": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2da posición"
+          }
+        }
+      }
+    },
+    "3rd position": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3ra posición"
+          }
+        }
+      }
+    },
+    "4th position": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4ta posición"
+          }
+        }
+      }
+    },
+    "5th position": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5ta posición"
+          }
+        }
+      }
+    },
+    "Custom shape": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digitación libre"
+          }
+        }
+      }
+    },
+    "No match in this library": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin coincidencia en la biblioteca"
+          }
+        }
+      }
+    },
+    "Also known as %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "También conocido como %@"
+          }
+        }
+      }
+    },
+    "Frets %lld–%lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trastes %lld–%lld"
+          }
+        }
+      }
+    },
+    "Lower frets": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trastes anteriores"
+          }
+        }
+      }
+    },
+    "Higher frets": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trastes siguientes"
+          }
+        }
+      }
+    },
+    "Tap a fret to change the chord · ○ open · × mute": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca un traste para cambiar el acorde · ○ al aire · × silenciar"
+          }
+        }
+      }
+    },
+    "Some selected frets are outside this view: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay trastes seleccionados fuera de esta vista: %@"
+          }
+        }
+      }
+    },
+    "Chord library unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblioteca de acordes no disponible"
+          }
+        }
+      }
+    },
+    "This chord is unavailable.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este acorde no está disponible."
+          }
+        }
+      }
+    },
+    "Chord library available offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblioteca disponible sin conexión"
+          }
+        }
+      }
+    },
+    "Checking for updates": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscando actualizaciones"
+          }
+        }
+      }
+    },
+    "Library current": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblioteca al día"
+          }
+        }
+      }
+    },
+    "Library updated": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblioteca actualizada"
+          }
+        }
+      }
+    },
+    "Cuatro library • offline QA": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblioteca de cuatro • prueba sin conexión"
+          }
+        }
+      }
+    },
+    "Editable chord diagram": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagrama de acorde interactivo"
+          }
+        }
+      }
+    },
+    "String %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuerda %lld"
+          }
+        }
+      }
+    },
+    "String %lld, %@, %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuerda %lld, %@, %@"
+          }
+        }
+      }
+    },
+    "String %lld, %@, fret %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuerda %lld, %@, traste %lld"
+          }
+        }
+      }
+    },
+    "open": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "al aire"
+          }
+        }
+      }
+    },
+    "mute": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "silenciar"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

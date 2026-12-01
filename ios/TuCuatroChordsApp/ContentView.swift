@@ -1,18 +1,12 @@
 import SwiftUI
 
 struct ContentView: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var store = ChordStore()
 
-    @State private var instrument = "cuatro"
+    private let instrument = "cuatro"
     @State private var showingChordPicker = false
     @State private var board = ChordBoardState()
     @ScaledMetric(relativeTo: .subheadline) private var aliasRowHeight: CGFloat = 22
-
-    @State private var instrumentHandoffProgress: CGFloat = 0
-    @State private var instrumentHandoffVisible = false
-    @State private var instrumentPresentationOpacity: Double = 1
-    @State private var instrumentHandoffGeneration = 0
 
     private var availableChords: [String] {
         store.chords(for: instrument)
@@ -32,51 +26,34 @@ struct ContentView: View {
     }
 
     private var accent: Color {
-        switch instrument.lowercased() {
-        case "cuatro":
-            return Color(red: 254 / 255, green: 160 / 255, blue: 47 / 255) // #FEA02F
-        case "guitar":
-            return Color(red: 2 / 255, green: 116 / 255, blue: 190 / 255) // #0274BE
-        case "ukulele":
-            return Color(red: 230 / 255, green: 33 / 255, blue: 23 / 255) // #E62117
-        case "cavaquinho":
-            return Color(red: 139 / 255, green: 195 / 255, blue: 74 / 255) // #8BC34A
-        default:
-            return Color(red: 254 / 255, green: 160 / 255, blue: 47 / 255)
-        }
+        Color(red: 254 / 255, green: 160 / 255, blue: 47 / 255)
     }
 
     var body: some View {
         ZStack {
-            Color(red: 18 / 255, green: 17 / 255, blue: 15 / 255)
+            CuatroBackdrop(accent: accent)
                 .ignoresSafeArea()
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     brandLine
-                        .padding(.top, 20)
-
-                    instrumentSelector
                         .padding(.top, 14)
 
-                    if store.instruments.isEmpty {
+                    instrumentLabel
+                        .padding(.top, 10)
+
+                    if !store.instruments.contains(instrument) {
                         Text("Chord library unavailable")
                             .foregroundStyle(cream)
                             .padding(.vertical, 28)
                     } else {
-                        chordSearch.padding(.top, 16)
+                        chordSearch.padding(.top, 12)
                         if let current = board.fingering(instrument: instrument, library: store.library) {
-                            chordIdentity.padding(.top, 24)
-                            editableBoard(current).padding(.top, 16)
-                            if !availablePositions.isEmpty {
-                                positionSelector.padding(.top, 16)
-                            }
-                            Button("Clear fingering") {
-                                board.clear(instrument: instrument, library: store.library)
-                            }
-                            .frame(minHeight: 44)
-                            .tint(accent)
-                            .padding(.top, 8)
+                            chordIdentity.padding(.top, 16)
+                            editableBoard(current).padding(.top, 8)
+                            positionSelector.padding(.top, 8)
                         } else {
                             Text("This chord is unavailable.")
                                 .foregroundStyle(warmGray)
@@ -85,10 +62,12 @@ struct ContentView: View {
                     }
 
                     syncFooter
-                        .padding(.top, 28)
+                        .padding(.top, 18)
                         .padding(.bottom, 24)
                 }
-                .padding(.horizontal, 28)
+                .frame(maxWidth: 440)
+                .padding(.horizontal, 24)
+                .frame(maxWidth: .infinity)
             }
             .scrollIndicators(.hidden)
 
@@ -97,12 +76,6 @@ struct ContentView: View {
         .task {
             await store.refresh()
             normalizeSelection()
-        }
-        .onChange(of: instrument) { _ in
-            if let first = availableChords.first {
-                board.load(first, instrument: instrument, library: store.library)
-            }
-            triggerInstrumentHandoff()
         }
         .sheet(isPresented: $showingChordPicker) {
             ChordPickerSheet(
@@ -118,77 +91,50 @@ struct ContentView: View {
     }
 
     private var brandLine: some View {
-        HStack(spacing: 10) {
+        HStack(alignment: .center, spacing: 10) {
             Image("TuCuatroMark")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 18, height: 34)
+                .frame(width: 21, height: 38)
                 .accessibilityHidden(true)
 
-            Text("TuCuatro Chords")
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(cream)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("TuCuatro Chords")
+                    .font(.system(size: 23, weight: .bold, design: .rounded))
+                    .foregroundStyle(cream)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
 
-            Spacer()
+                // Restrained musical flourish, without replacing the approved logo.
+                Path { path in
+                    path.move(to: CGPoint(x: 0, y: 6))
+                    path.addCurve(to: CGPoint(x: 108, y: 2),
+                                  control1: CGPoint(x: 42, y: -6),
+                                  control2: CGPoint(x: 73, y: 11))
+                }
+                .stroke(accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                .frame(width: 108, height: 8)
+                .accessibilityHidden(true)
+            }
+            Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
     }
 
-    private var instrumentSelector: some View {
-        Group {
-            if store.instruments.count > 1 {
-                Menu {
-                    ForEach(store.instruments, id: \.self) { item in
-                        Button(displayName(for: item)) {
-                            instrument = item
-                        }
-                    }
-                } label: {
-                    instrumentLabel(showsChevron: true)
-                }
-                .buttonStyle(.plain)
-            } else {
-                instrumentLabel(showsChevron: false)
-                    .accessibilityElement(children: .combine)
-            }
-        }
-        .overlay(alignment: .trailing) {
-            if instrumentHandoffVisible && !reduceMotion {
-                InstrumentHandoffTrace(progress: instrumentHandoffProgress)
-                    .frame(width: 112, height: 32)
-                    .padding(.trailing, 52)
-                    .offset(y: 18)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
-        }
-    }
-
-    private func instrumentLabel(showsChevron: Bool) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: instrumentSymbol)
-                .font(.headline)
-                .foregroundStyle(accent)
-                .opacity(instrumentPresentationOpacity)
-
-            Text(instrumentDisplayName)
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(cream)
-                .lineLimit(1)
-                .opacity(instrumentPresentationOpacity)
-
-            Spacer()
-
-            if showsChevron {
-                Image(systemName: "chevron.down")
-                    .font(.caption.bold())
-                    .foregroundStyle(warmGray)
-            }
-        }
-        .padding(.horizontal, 16)
-        .frame(height: 48)
-        .background(surface)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+    // The launch product is deliberately Cuatro-first; the engine remains instrument-scoped.
+    private var instrumentLabel: some View {
+        Text("Venezuelan Cuatro")
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(cream)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(
+                LinearGradient(colors: [Color(red: 0.28, green: 0.19, blue: 0.13), surface],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+            )
+            .clipShape(Capsule())
+            .overlay(Capsule().strokeBorder(accent.opacity(0.13), lineWidth: 1))
+            .accessibilityAddTraits(.isHeader)
     }
 
     private var chordSearch: some View {
@@ -207,40 +153,41 @@ struct ContentView: View {
                 Spacer()
             }
             .padding(.horizontal, 16)
-            .frame(height: 48)
+            .frame(height: 44)
             .background(surface)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 15).strokeBorder(cream.opacity(0.07), lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Search chords")
-        .accessibilityValue(displayedChord ?? "Custom shape")
+        .accessibilityValue(displayedChord ?? String(localized: "Custom shape"))
         .disabled(availableChords.isEmpty)
     }
 
     private var chordIdentity: some View {
         let aliases = board.matches(instrument: instrument, library: store.library).filter { $0 != displayedChord }
-        let detail = displayedChord == nil ? "No match in this library" : aliases.joined(separator: " / ")
+        let detail = displayedChord == nil ? String(localized: "No match in this library") : aliases.joined(separator: " / ")
 
         return VStack(alignment: .leading, spacing: 4) {
             // Reserve the same title height even for a long alias or an unknown grip.
-            Text(displayedChord ?? "Custom shape")
+            Text(verbatim: displayedChord ?? String(localized: "Custom shape"))
                 .font(.system(size: 60, weight: .bold, design: .rounded))
                 .tracking(-1.5)
                 .foregroundStyle(cream)
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .frame(height: 72, alignment: .leading)
+                .frame(height: 68, alignment: .leading)
 
             // Keep the fretboard stationary. Long alias lists scroll sideways,
             // rather than inserting extra vertical lines; empty lists reserve one row.
             ScrollView(.horizontal, showsIndicators: false) {
-                Text(detail.isEmpty ? " " : detail)
+                Text(verbatim: detail.isEmpty ? " " : detail)
                     .font(.subheadline)
                     .foregroundStyle(warmGray)
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
-                    .accessibilityLabel(displayedChord == nil ? detail : "Also known as " + aliases.joined(separator: ", "))
+                    .accessibilityLabel(Text(verbatim: displayedChord == nil ? detail : String(localized: "Also known as \(aliases.joined(separator: ", "))")))
             }
             .id(detail)
             .frame(height: aliasRowHeight)
@@ -250,33 +197,72 @@ struct ContentView: View {
     }
 
     private var positionSelector: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("POSITIONS")
-                .font(.system(size: 12, weight: .bold))
-                .tracking(1)
-                .foregroundStyle(warmGray)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(availablePositions, id: \.self) { item in
-                        Button {
-                            if let name = displayedChord {
-                                board.load(name, position: item, instrument: instrument, library: store.library)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text("POSITIONS")
+                    .font(.system(size: 12, weight: .bold))
+                    .tracking(1.4)
+                    .foregroundStyle(warmGray)
+                    .opacity(availablePositions.isEmpty ? 0 : 1)
+                    .accessibilityHidden(availablePositions.isEmpty)
+                Spacer()
+                Button("Clear") {
+                    board.clear(instrument: instrument, library: store.library)
+                }
+                .font(.subheadline.weight(.medium))
+                .tint(accent)
+                .frame(minHeight: 44)
+                .accessibilityLabel("Clear fingering")
+            }
+
+            if !availablePositions.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(availablePositions, id: \.self) { item in
+                            Button {
+                                if let name = displayedChord {
+                                    board.load(name, position: item, instrument: instrument, library: store.library)
+                                }
+                            } label: {
+                                Text(verbatim: positionShortName(item))
+                                    .font(.system(size: 15, weight: .bold))
+                                    .foregroundStyle(displayedPosition == item ? Color(red: 24 / 255, green: 22 / 255, blue: 19 / 255) : cream)
+                                    .padding(.horizontal, 16)
+                                    .frame(minWidth: 58, minHeight: 44)
+                                    .background(displayedPosition == item ? accent : surface)
+                                    .clipShape(Capsule())
+                                    .overlay(Capsule().strokeBorder(cream.opacity(0.07), lineWidth: 1))
                             }
-                        } label: {
-                            Text(item)
-                                .font(.system(size: 15, weight: .bold))
-                                .foregroundStyle(displayedPosition == item ? Color(red: 24 / 255, green: 22 / 255, blue: 19 / 255) : cream)
-                                .padding(.horizontal, 14)
-                                .frame(height: 44)
-                                .background(displayedPosition == item ? accent : surface)
-                                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(Text(verbatim: positionFullName(item)))
+                            .accessibilityAddTraits(displayedPosition == item ? .isSelected : [])
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Position \(item)")
-                        .accessibilityAddTraits(displayedPosition == item ? .isSelected : [])
                     }
                 }
             }
+        }
+    }
+
+    // Only translate the visible labels; never rename the catalog's numbered slots.
+    private func positionShortName(_ item: String) -> String {
+        switch item {
+        case "1st": return String(localized: "1st")
+        case "2nd": return String(localized: "2nd")
+        case "3rd": return String(localized: "3rd")
+        case "4th": return String(localized: "4th")
+        case "5th": return String(localized: "5th")
+        default: return item
+        }
+    }
+
+    private func positionFullName(_ item: String) -> String {
+        switch item {
+        case "1st": return String(localized: "1st position")
+        case "2nd": return String(localized: "2nd position")
+        case "3rd": return String(localized: "3rd position")
+        case "4th": return String(localized: "4th position")
+        case "5th": return String(localized: "5th position")
+        default: return " "
         }
     }
 
@@ -293,7 +279,7 @@ struct ContentView: View {
                 .accessibilityLabel("Lower frets")
                 Spacer()
                 VStack(spacing: 2) {
-                    Text(displayedPosition.map { "\($0) position" } ?? " ")
+                    Text(verbatim: displayedPosition.map { positionFullName($0) } ?? " ")
                         .font(.subheadline.bold())
                         .foregroundStyle(cream)
                         .lineLimit(1)
@@ -319,7 +305,7 @@ struct ContentView: View {
                          tuning: store.library.tuning[instrument] ?? []) { index, state in
                 board.select(state, string: index, instrument: instrument, library: store.library)
             }
-            .frame(height: CGFloat(board.visibleFrets) * 50 + 152)
+            .frame(height: CGFloat(board.visibleFrets) * 44 + 136)
 
             Text("Tap a fret to change the chord · ○ open · × mute")
                 .font(.caption)
@@ -343,7 +329,7 @@ struct ContentView: View {
                 .fill(statusColor)
                 .frame(width: 7, height: 7)
 
-            Text(footerStatusText)
+            Text(verbatim: footerStatusText)
                 .font(.system(size: 12))
                 .foregroundStyle(quietGray)
 
@@ -358,17 +344,17 @@ struct ContentView: View {
     private var footerStatusText: String {
         switch store.syncState {
         case .idle:
-            return "Chord library available offline"
+            return String(localized: "Chord library available offline")
         case .checking:
-            return "Checking for updates"
+            return String(localized: "Checking for updates")
         case .current:
-            return "Library current"
+            return String(localized: "Library current")
         case .updated:
-            return "Library updated"
+            return String(localized: "Library updated")
         case .offline:
-            return "Cuatro library • offline QA"
+            return String(localized: "Cuatro library • offline QA")
         case .failed:
-            return "Chord library unavailable"
+            return String(localized: "Chord library unavailable")
         }
     }
 
@@ -391,63 +377,6 @@ struct ContentView: View {
         return raw == "prototype" ? "local" : raw
     }
 
-    private func triggerInstrumentHandoff() {
-        instrumentHandoffGeneration += 1
-        let generation = instrumentHandoffGeneration
-
-        instrumentHandoffVisible = false
-        instrumentHandoffProgress = 0
-        instrumentPresentationOpacity = 1
-
-        Task { @MainActor in
-            // Let the native iOS Menu finish dismissing before showing the brand handoff.
-            // The selection/data update still happens immediately in onChange.
-            try? await Task.sleep(nanoseconds: 220_000_000)
-            guard generation == instrumentHandoffGeneration else { return }
-
-            if reduceMotion {
-                withAnimation(nil) {
-                    instrumentPresentationOpacity = 0.72
-                }
-                withAnimation(.linear(duration: 0.08)) {
-                    instrumentPresentationOpacity = 1
-                }
-                return
-            }
-
-            withAnimation(nil) {
-                instrumentHandoffVisible = true
-                instrumentHandoffProgress = 0
-                instrumentPresentationOpacity = 0.55
-            }
-
-            withAnimation(.linear(duration: 0.18)) {
-                instrumentHandoffProgress = 1
-            }
-
-            withAnimation(.linear(duration: 0.12)) {
-                instrumentPresentationOpacity = 1
-            }
-
-            try? await Task.sleep(nanoseconds: 230_000_000)
-            guard generation == instrumentHandoffGeneration else { return }
-            instrumentHandoffVisible = false
-            instrumentHandoffProgress = 0
-        }
-    }
-
-    private var instrumentDisplayName: String {
-        displayName(for: instrument)
-    }
-
-    private var instrumentSymbol: String {
-        switch instrument.lowercased() {
-        case "guitar": return "guitars"
-        case "ukulele", "cavaquinho", "cuatro": return "music.note"
-        default: return "music.note"
-        }
-    }
-
     private var cream: Color {
         Color(red: 245 / 255, green: 241 / 255, blue: 232 / 255)
     }
@@ -464,21 +393,8 @@ struct ContentView: View {
         Color(red: 35 / 255, green: 32 / 255, blue: 28 / 255)
     }
 
-    private func displayName(for value: String) -> String {
-        switch value.lowercased() {
-        case "cuatro": return "Venezuelan Cuatro"
-        case "guitar": return "Guitar"
-        case "ukulele": return "Ukulele"
-        case "cavaquinho": return "Cavaquinho"
-        default: return value.capitalized
-        }
-    }
-
     private func normalizeSelection() {
-        if !store.instruments.contains(instrument),
-           let firstInstrument = store.instruments.first {
-            instrument = firstInstrument
-        }
+        guard store.instruments.contains(instrument) else { return }
         if !board.load(board.chord, instrument: instrument, library: store.library),
            let first = availableChords.first {
             board.load(first, instrument: instrument, library: store.library)
@@ -486,56 +402,58 @@ struct ContentView: View {
     }
 }
 
-
-private struct InstrumentHandoffTrace: View {
-    let progress: CGFloat
-
-    private let strokeColor = Color(red: 175 / 255, green: 166 / 255, blue: 155 / 255)
-    private let pointColor = Color(red: 245 / 255, green: 241 / 255, blue: 232 / 255)
+/// Lightweight, native illustration inspired by a cuatro's curves and four strings.
+/// Entirely decorative: no raster assets, no gestures, no animation, no layout coupling.
+private struct CuatroBackdrop: View {
+    let accent: Color
 
     var body: some View {
         GeometryReader { proxy in
-            let size = proxy.size
-            let p0 = CGPoint(x: 0, y: size.height * 0.54)
-            let p1 = CGPoint(x: size.width * 0.24, y: size.height * 0.08)
-            let p2 = CGPoint(x: size.width * 0.58, y: size.height * 0.94)
-            let p3 = CGPoint(x: size.width, y: size.height * 0.54)
+            let w = proxy.size.width
+            let h = proxy.size.height
 
-            Path { path in
-                path.move(to: p0)
-                path.addCurve(to: p3, control1: p1, control2: p2)
-            }
-            .trim(from: 0, to: progress)
-            .stroke(strokeColor.opacity(fade(progress) * 0.92), style: StrokeStyle(lineWidth: 2.0, lineCap: .round))
+            ZStack {
+                Color(red: 18 / 255, green: 17 / 255, blue: 15 / 255)
+                RadialGradient(colors: [Color(red: 0.25, green: 0.13, blue: 0.065).opacity(0.52), .clear],
+                               center: .topTrailing, startRadius: 12, endRadius: max(260, w * 0.9))
+                RadialGradient(colors: [Color(red: 0.20, green: 0.10, blue: 0.045).opacity(0.35), .clear],
+                               center: .bottomLeading, startRadius: 8, endRadius: max(210, w * 0.65))
 
-            if progress > 0.02 && progress < 0.98 {
-                Circle()
-                    .fill(pointColor)
-                    .frame(width: 11, height: 11)
-                    .position(cubicPoint(progress: progress, p0: p0, p1: p1, p2: p2, p3: p3))
-                    .opacity(fade(progress))
+                // Partial instrument body: stays outside the center of the reading area.
+                Path { path in
+                    path.move(to: CGPoint(x: w * 1.08, y: h * 0.10))
+                    path.addCurve(to: CGPoint(x: w * 0.78, y: h * 0.20),
+                                  control1: CGPoint(x: w * 0.88, y: h * 0.075),
+                                  control2: CGPoint(x: w * 0.76, y: h * 0.115))
+                    path.addCurve(to: CGPoint(x: w * 0.62, y: h * 0.36),
+                                  control1: CGPoint(x: w * 0.81, y: h * 0.27),
+                                  control2: CGPoint(x: w * 0.60, y: h * 0.28))
+                    path.addCurve(to: CGPoint(x: w * 1.08, y: h * 0.48),
+                                  control1: CGPoint(x: w * 0.62, y: h * 0.46),
+                                  control2: CGPoint(x: w * 0.92, y: h * 0.51))
+                }
+                .stroke(accent.opacity(0.16), style: StrokeStyle(lineWidth: 1.2, lineCap: .round))
+
+                ForEach(0..<4, id: \.self) { index in
+                    let delta = CGFloat(index) * w * 0.024
+                    Path { path in
+                        path.move(to: CGPoint(x: w * 0.90 + delta, y: h * 0.015))
+                        path.addCurve(to: CGPoint(x: w * 0.56 + delta, y: h * 0.34),
+                                      control1: CGPoint(x: w * 0.80 + delta, y: h * 0.13),
+                                      control2: CGPoint(x: w * 0.87 + delta, y: h * 0.27))
+                    }
+                    .stroke(accent.opacity(0.10), lineWidth: 0.85)
+
+                    Path { path in
+                        path.move(to: CGPoint(x: -w * 0.05, y: h * 0.86 + delta))
+                        path.addCurve(to: CGPoint(x: w * 0.66, y: h + delta),
+                                      control1: CGPoint(x: w * 0.19, y: h * 0.88 + delta),
+                                      control2: CGPoint(x: w * 0.15, y: h + delta))
+                    }
+                    .stroke(accent.opacity(0.12), lineWidth: 0.85)
+                }
             }
         }
-    }
-
-    private func fade(_ progress: CGFloat) -> Double {
-        let fadeIn = min(max(progress / 0.12, 0), 1)
-        let fadeOut = min(max((1 - progress) / 0.22, 0), 1)
-        return Double(min(fadeIn, fadeOut))
-    }
-
-    private func cubicPoint(progress: CGFloat, p0: CGPoint, p1: CGPoint, p2: CGPoint, p3: CGPoint) -> CGPoint {
-        let t = min(max(progress, 0), 1)
-        let oneMinusT = 1 - t
-        let x = oneMinusT * oneMinusT * oneMinusT * p0.x
-            + 3 * oneMinusT * oneMinusT * t * p1.x
-            + 3 * oneMinusT * t * t * p2.x
-            + t * t * t * p3.x
-        let y = oneMinusT * oneMinusT * oneMinusT * p0.y
-            + 3 * oneMinusT * oneMinusT * t * p1.y
-            + 3 * oneMinusT * t * t * p2.y
-            + t * t * t * p3.y
-        return CGPoint(x: x, y: y)
     }
 }
 
@@ -594,7 +512,7 @@ private struct ChordPickerSheet: View {
                         dismiss()
                     } label: {
                         HStack {
-                            Text(chord)
+                            Text(verbatim: chord)
                                 .foregroundStyle(.primary)
                             Spacer()
                             if chord == selection {
@@ -637,16 +555,18 @@ private struct ChordDiagram: View {
         GeometryReader { proxy in
             let cardWidth = proxy.size.width
             let count = fingering.strings.count
-            let width = min(cardWidth - 44, max(CGFloat(count - 1) * 44, cardWidth * (count == 6 ? 0.88 : 0.42)))
+            let width = min(cardWidth - 44, max(CGFloat(count - 1) * 44, cardWidth * (count == 6 ? 0.88 : 0.46)))
             let left = (cardWidth - width) / 2
-            let top: CGFloat = 120
-            let height = proxy.size.height - top - 32
+            let top: CGFloat = 112
+            let height = proxy.size.height - top - 24
             let spacing = width / CGFloat(max(1, count - 1))
             let row = height / CGFloat(visibleFrets)
             let shape = ChordShape(exact: fingering)
 
             ZStack {
-                RoundedRectangle(cornerRadius: 28, style: .continuous).fill(paper)
+                RoundedRectangle(cornerRadius: 27, style: .continuous)
+                    .fill(LinearGradient(colors: [Color(red: 0.99, green: 0.964, blue: 0.916), paper],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing))
                 ForEach(fingering.strings.indices, id: \.self) { index in
                     let x = left + CGFloat(index) * spacing
                     Path { path in
@@ -680,12 +600,12 @@ private struct ChordDiagram: View {
                     Text(stringName(index))
                         .font(.caption2.bold())
                         .foregroundStyle(ink.opacity(0.8))
-                        .position(x: x, y: 16)
+                        .position(x: x, y: 13)
                         .accessibilityHidden(true)
                     marker(index, .open, width: spacing)
-                        .position(x: x, y: 48)
+                        .position(x: x, y: 42)
                     marker(index, .muted, width: spacing)
-                        .position(x: x, y: 92)
+                        .position(x: x, y: 86)
                 }
                 ForEach(0..<visibleFrets, id: \.self) { offset in
                     let fret = baseFret + offset
@@ -707,7 +627,7 @@ private struct ChordDiagram: View {
     }
 
     private func stringName(_ index: Int) -> String {
-        tuning.indices.contains(index) ? tuning[index] : "String \(index + 1)"
+        tuning.indices.contains(index) ? tuning[index] : String(localized: "String \(index + 1)")
     }
 
     private func marker(_ index: Int, _ state: ExactFingering.State, width: CGFloat) -> some View {
@@ -729,7 +649,7 @@ private struct ChordDiagram: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("String \(index + 1), \(stringName(index)), \(state == .open ? "open" : "mute")")
+        .accessibilityLabel(Text("String \(index + 1), \(stringName(index)), \(state == .open ? String(localized: "open") : String(localized: "mute"))"))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
@@ -745,7 +665,7 @@ private struct ChordDiagram: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("String \(index + 1), \(stringName(index)), fret \(fret)")
+        .accessibilityLabel(Text("String \(index + 1), \(stringName(index)), fret \(fret)"))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
