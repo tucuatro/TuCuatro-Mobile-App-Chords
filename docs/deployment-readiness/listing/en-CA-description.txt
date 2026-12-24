@@ -1,0 +1,23 @@
+TuCuatro Chords Finder is a simple, focused chord reference for the Venezuelan cuatro.
+
+Look up a chord and see how to play it, or tap the frets on the diagram to find out which chord a fingering makes. The chord library is built into the app, so it works fully offline — at rehearsal, in class, on stage or while traveling.
+
+FIND CHORDS BY NAME
+Search the chord list and pick a chord to see its diagram on the cuatro fretboard.
+
+FIND CHORDS BY FINGERING
+Tap any fret, open string or mute on the diagram. The app names the chord your fingering makes and lists other names it is also known as. Tap a selected fret again to open that string, or use Clear to start over.
+
+EXPLORE POSITIONS
+When a chord has more than one position, switch between the numbered positions (1st, 2nd, 3rd and so on) to see different ways to play it. A quiet fret-range control lets you browse higher frets.
+
+MADE FOR THE VENEZUELAN CUATRO
+Every diagram uses the cuatro's four strings and its traditional re-entrant tuning (A, D, F#, B).
+
+OFFLINE AND PRIVATE
+• Works fully offline — no internet connection needed for chord lookup.
+• No account or sign-in.
+• No ads.
+• English and Spanish interface, following your device language.
+
+Whether you are learning your first chords or checking a voicing before a rehearsal, TuCuatro Chords Finder keeps cuatro chords close at hand.

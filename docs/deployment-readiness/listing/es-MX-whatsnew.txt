@@ -1,0 +1,8 @@
+La versión 1.1 es un buscador de acordes enfocado en el cuatro venezolano.
+
+• Busca acordes de cuatro y sus posiciones.
+• Toca los trastes del diagrama para ver qué acorde forma una digitación.
+• Cambia entre las posiciones numeradas de un mismo acorde.
+• Funciona sin conexión con la biblioteca de acordes incluida.
+• Interfaz en español e inglés.
+• Se agregó un enlace a la Política de privacidad dentro de la app.

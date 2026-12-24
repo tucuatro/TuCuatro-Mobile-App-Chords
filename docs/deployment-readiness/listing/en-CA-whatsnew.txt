@@ -1,0 +1,8 @@
+Version 1.1 is a focused Venezuelan cuatro chord finder.
+
+• Look up cuatro chords and their positions.
+• Tap frets on the diagram to see which chord a fingering makes.
+• Switch between numbered positions for the same chord.
+• Works fully offline with the bundled chord library.
+• English and Spanish interface.
+• Privacy Policy link added inside the app.

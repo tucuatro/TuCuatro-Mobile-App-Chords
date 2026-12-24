@@ -1,0 +1,23 @@
+TuCuatro Chords Finder es una referencia de acordes sencilla y enfocada en el cuatro venezolano.
+
+Busca un acorde y mira cómo tocarlo, o toca los trastes del diagrama para descubrir qué acorde forma una digitación. La biblioteca de acordes viene incluida en la app, así que funciona sin conexión: en el ensayo, en clase, en el escenario o de viaje.
+
+BUSCA ACORDES POR NOMBRE
+Busca en la lista de acordes y elige uno para ver su diagrama en el diapasón del cuatro.
+
+DESCUBRE ACORDES POR DIGITACIÓN
+Toca cualquier traste, cuerda al aire o cuerda silenciada en el diagrama. La app muestra el nombre del acorde que forma tu digitación y otros nombres con los que también se conoce. Toca de nuevo un traste seleccionado para dejar esa cuerda al aire, o usa Limpiar para empezar de nuevo.
+
+EXPLORA LAS POSICIONES
+Cuando un acorde tiene más de una posición, cambia entre las posiciones numeradas (1ra, 2da, 3ra, etc.) para ver distintas formas de tocarlo. Un discreto control de rango de trastes te permite explorar los trastes más altos.
+
+HECHO PARA EL CUATRO VENEZOLANO
+Cada diagrama usa las cuatro cuerdas del cuatro y su afinación tradicional reentrante (La, Re, Fa#, Si).
+
+SIN CONEXIÓN Y CON PRIVACIDAD
+• Funciona sin conexión: la búsqueda de acordes no necesita internet.
+• Sin cuenta ni inicio de sesión.
+• Sin anuncios.
+• Interfaz en español e inglés, según el idioma de tu dispositivo.
+
+Ya sea que estés aprendiendo tus primeros acordes o revisando una posición antes de un ensayo, TuCuatro Chords Finder mantiene los acordes del cuatro siempre a mano.

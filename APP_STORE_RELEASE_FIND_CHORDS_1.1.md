@@ -1,3 +1,5 @@
+> **Superseded (Dec 24, 2026):** this Oct 1 package describes the older multi-instrument `modern-ios` build 12 (guitar, ukulele, cavaquinho). The current deployment-readiness package for the cuatro-only app (release source `mobile/bidirectional-chords` @ `a38f909`, version 1.1 build 16) is in [`docs/deployment-readiness/`](docs/deployment-readiness/README.md). Kept for history only; do not copy listing text from this file.
+
 # Find Chords — App Store release package
 
 Status: release candidate preparation  
