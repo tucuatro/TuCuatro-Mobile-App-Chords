@@ -63,6 +63,25 @@ shasum -a 256 "<archive>/Products/Applications/TuCuatroChords.app/AppIcon76x76@2
 ```
 The compiled app does not keep the 1024 source PNG, so compare the icon **visually** (cream field, near-black headstock, same proportions) and use `Assets.car` only as a record. If Adrián agrees, the generated PNGs can then be committed by removing the three PNG lines from `.gitignore` and adding the files in a separate, documented commit. That commit would be a new source revision, so it must **not** replace the Build 16 archive (see [02-build-parity.md](02-build-parity.md)).
 
+### Verified on Adrián's Mac — Dec 24, 2026 (~9:44–9:50 PM ET)
+
+Adrián ran `bash scripts/prepare_brand_assets.sh` in `/Users/adrian/TuCuatro-Mobile-App-Chords` and the `sips` / `shasum -a 256` checks above. Values below are transcribed from his Terminal screenshots.
+
+| Generated file (gitignored) | Dimensions | Alpha | SHA-256 |
+|---|---|---|---|
+| `AppIcon.appiconset/AppIcon-1024.png` | not captured in the returned screenshot | not captured in the returned screenshot | `5a9cd6f46ec14d8d6c777f8581599148b1b6c676023175f43b3778efef19f888` |
+| `TuCuatroMark.imageset/tucuatro-mark-1x.png` | not captured in the returned screenshot | not captured in the returned screenshot | `11561da76c135e76906fe219eb0baeb583b27e6eb84694236887ef62572194ff` |
+| `TuCuatroMark.imageset/tucuatro-mark-2x.png` | not captured in the returned screenshot | not captured in the returned screenshot | `2db8554528d4199398e6f91d70fe826830b21b759390984fbc2df321e9df1b99` |
+| `TuCuatroMark.imageset/tucuatro-mark-3x.png` | 54×102 | yes | `2fad765733091dd4a2ad714fe4ff2bee56c11e5bd2dc685cd6a21a218975b11f` |
+| `LaunchMark.imageset/launch-mark-1x.png` | 47×88 | yes | `588265eb7348dc00b05e8776a984f5290602d29419a8422b2040502df3a40af8` |
+| `LaunchMark.imageset/launch-mark-2x.png` | 94×176 | yes | `89362653db388c43c75b5ea11fbc8a78f4c01c0effdc23cc51658be254e92ac2` |
+| `LaunchMark.imageset/launch-mark-3x.png` | 141×264 | yes | `6e25cb96e130b14f7d82c8b4da71bf40ad32b21eaa443b49521bd65dbf6d8726` |
+
+- The four visible dimension/alpha results match the script's expected sizes and have alpha, as expected for the white marks.
+- The branch, `HEAD` and `git status` lines, and the `sips` output for `AppIcon-1024.png` and the 1x/2x `TuCuatroMark` files, scrolled out of the screenshots, so they are **not recorded** here. The icon's no-alpha check is enforced by the script itself (step 3 above), but its output was not seen.
+- The optional comparison against the Dec 1 Build 16 archive (`Assets.car` / compiled icon) was **not** run. These checksums record what the unchanged script generates on Adrián's Mac today; they are not yet proof that the archive contains identical bytes.
+- The PNGs remain uncommitted and gitignored.
+
 ## 1.4 Launch screen, splash and in-app header alignment (verified from source)
 
 | Surface | File | Background | Mark | Size |
@@ -78,4 +97,4 @@ Findings:
 - Device display name has no Spanish localization (no `InfoPlist.strings`); it stays "TuCuatro Chords" on Spanish devices. Acceptable; optional later polish.
 - Icon: warm cream with near-black mark, the approved parent-brand design. On-brand with the TuCuatro headstock. Visual confirmation on the Home Screen is part of the attended checklist.
 
-Status: **prepared and documented; final visual check and checksum recording are founder-attended on the Mac/device.**
+Status: **Mac checksums of the seven generated PNGs recorded Dec 24, 2026 (see above). Archive comparison of the icon not yet done. Founder ran the app on his iPhone on Dec 24 and reported it "working perfectly"; he did not itemize the icon, launch screen, splash and header appearance separately.**

@@ -6,6 +6,9 @@ Release source: `mobile/bidirectional-chords` @ `a38f909`. Package: this folder.
 
 ## Step 1 — Device check (iPhone)
 
+**Dec 24, 2026, ~9:53 PM ET — founder iPhone run:** Adrián opened `ios/TuCuatroChords.xcodeproj` on his Mac, ran it on his physical iPhone, and reported: "excellent is working perfectly." This is recorded as a general pass of the app on his device. It was a run from Xcode, not confirmed as the installed TestFlight build, and he did not report the individual items below (TestFlight version/build, iOS version, icon and launch visuals, offline lookup, Privacy Policy page and address, Spanish UI). Those stay unchecked until reported.
+
+
 - [ ] Open TestFlight on the iPhone and note the installed **version and build** of TuCuatro Chords. Expected: **1.1 (16)**. Also note the iOS version.
 - [ ] Open the app. Check the launch screen shows the white TuCuatro headstock centered on the dark background, then the same mark briefly, then the header with the mark and "TuCuatro Chords".
 - [ ] Check the Home Screen icon: warm cream background, near-black headstock.
@@ -16,14 +19,36 @@ Release source: `mobile/bidirectional-chords` @ `a38f909`. Package: this folder.
 ## Step 2 — Mac / Xcode archive check (read-only; preserve the archive)
 
 - [ ] In the clone: `git rev-parse HEAD` → expect `a38f90991325c1576eec13f15445e147c20c3b01`; `git status --short` → note any local changes, do not discard.
-- [ ] `bash scripts/prepare_brand_assets.sh`, then run the verification and `shasum -a 256` commands in [01-icons-launch-branding.md](01-icons-launch-branding.md). Record the seven checksums.
+- [x] `bash scripts/prepare_brand_assets.sh`, then run the verification and `shasum -a 256` commands in [01-icons-launch-branding.md](01-icons-launch-branding.md). Record the seven checksums. **Done Dec 24, 2026: all seven SHA-256 values recorded in [01](01-icons-launch-branding.md). Visible mark sizes 54×102 and 47×88 / 94×176 / 141×264, alpha yes. Icon dimensions/alpha output not captured.**
 - [ ] Xcode > Window > Organizer > Archives: select the existing **Dec 1, 6:58 PM, 1.1 (16)** archive. **Do not** create a new archive, upload, validate-and-distribute, export for submission, or delete anything.
-- [ ] Record provenance: Show in Finder, archive name and date; from the archive's `Info.plist`, the application properties (version 1.1, build 16, bundle `com.tucuatro.chords`).
-- [ ] Record SDK/toolchain: `DTSDKName`, `DTXcode`/`DTXcodeBuild` and `MinimumOSVersion` from the archived app's `Info.plist` (target minimum is iOS 16.0).
-- [ ] Record signature: in Organizer, the signing identity/team shown for the archive (corporate team), or `codesign -dv --verbose=2 "<archive>/Products/Applications/TuCuatroChords.app"` read-only.
+- [x] Record provenance: Show in Finder, archive name and date; from the archive's `Info.plist`, the application properties (version 1.1, build 16, bundle `com.tucuatro.chords`). **Done Dec 24, 2026 — see results below.**
+- [x] Record SDK/toolchain: `DTSDKName`, `DTXcode`/`DTXcodeBuild` and `MinimumOSVersion` from the archived app's `Info.plist` (target minimum is iOS 16.0). **Done Dec 24, 2026 — see results below.**
+- [x] Record signature: in Organizer, the signing identity/team shown for the archive (corporate team), or `codesign -dv --verbose=2 "<archive>/Products/Applications/TuCuatroChords.app"` read-only. **Done Dec 24, 2026 — see results below.**
 - [ ] If the existing archive verifier tools are available (mind repo `tools/check_chords_archive*.py`), run them read-only on this archive and keep their outputs.
 - [ ] Build number: the committed project still says 12; this is expected and explained in [02-build-parity.md](02-build-parity.md). Do not change it for this release.
-- [ ] iOS 16 runtime: if no compatible iOS 16 device or route is already available, record **iOS 16 runtime NOT TESTED**.
+- [ ] iOS 16 runtime: if no compatible iOS 16 device or route is already available, record **iOS 16 runtime NOT TESTED**. **As of Dec 24, 2026: iOS 16 runtime NOT TESTED; the iOS version of Adrián's test iPhone was not reported.**
+
+
+### Step 2 results — Dec 1 Build 16 archive, read-only check on Adrián's Mac (Dec 24, 2026)
+
+Archive: `/Users/adrian/Library/Developer/Xcode/Archives/2026-12-01/TuCuatroChords 2026-12-01, 6.58 PM.xcarchive`. Nothing was rebuilt, re-archived, uploaded or modified.
+
+| Item | Value |
+|---|---|
+| `CFBundleIdentifier` | `com.tucuatro.chords` |
+| `CFBundleShortVersionString` / `CFBundleVersion` | `1.1` / `16` |
+| Architectures | `arm64` |
+| `MinimumOSVersion` | `16.0` |
+| `DTSDKName` | `iphoneos27.2` |
+| `DTXcode` / `DTXcodeBuild` | `2720` / `27B52` |
+| Team / `TeamIdentifier` | `96PVT3EFZ9` |
+| Signing identity / authority | `Apple Development: Adrian Toro (5X9PQ4NPYG)` (Apple Worldwide Developer Relations Certification Authority, Apple Root CA) |
+| Signed Time | Dec 1, 2026 at 6:58:38 PM |
+| `codesign` | `Format=app bundle with Mach-O thin (arm64)`; `Info.plist entries=33`; `Sealed Resources version=2 rules=10 files=10` |
+
+Notes:
+- The archive is signed with an **Apple Development** identity. That is what this local archive records; the distribution signature used for the TestFlight/App Store upload is applied at export/upload and is not shown by this check.
+- The clone's branch, `HEAD` and `git status` output scrolled out of the returned screenshot and is not recorded.
 
 ## Step 3 — Privacy Policy and Support URL (after Adrián approves Web's #436 change)
 
