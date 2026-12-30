@@ -29,6 +29,7 @@ if [[ "$(uname -s)" != Darwin ]] || ! command -v xcodebuild >/dev/null; then
 fi
 xcodebuild -version
 xcodebuild -list -project ios/TuCuatroChords.xcodeproj
+xcodebuild -resolvePackageDependencies -project ios/TuCuatroChords.xcodeproj
 # Explicit target avoids reliance on a locally auto-generated scheme.
 xcodebuild -project ios/TuCuatroChords.xcodeproj -target TuCuatroChords \
   -configuration Debug -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO \
