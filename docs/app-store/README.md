@@ -33,6 +33,19 @@ This package prepares source, App Privacy answers, What's New text, App Review n
 - The chord-search `TextField` and its search bar are masked with `.clarityMask()`.
 - The repository still has no app-level `PrivacyInfo.xcprivacy`. Clarity's xcframework ships its own manifest.
 
+## macOS verification (Dec 29, 2026, about 10:09 PM ET)
+
+Verified on a macOS worker with Xcode 27.2 and an iPhone simulator running iOS 27.2:
+
+- Clarity resolved to 4.1.2 (`9cafe2f85279abd65d24c9346d96ecdc30bc8bb3`)
+- Debug and Release unsigned simulator builds succeeded
+- `bash scripts/check_bidirectional_chords.sh` passed
+- Built apps are 1.2 (17), bundle `com.tucuatro.chords`
+- Built apps contain `Frameworks/Clarity.framework/PrivacyInfo.xcprivacy`
+- A normal simulator launch fetched `https://www.clarity.ms/tag/mobile/100yc61e0u1` and uploaded session `2y0el0` successfully
+
+Exact iOS 16 runtime, physical-device QA, App Store Connect, and the Clarity dashboard were not checked here.
+
 ## Out of scope for this package
 
 - Signing, archive, TestFlight upload, App Store submission
