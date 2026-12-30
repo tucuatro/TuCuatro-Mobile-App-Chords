@@ -1,4 +1,5 @@
 import SwiftUI
+import Clarity
 
 struct ContentView: View {
     @StateObject private var store = ChordStore()
@@ -432,6 +433,7 @@ private struct ChordPickerSheet: View {
                     TextField("Search chords", text: $searchText)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                        .clarityMask()
 
                     if !searchText.isEmpty {
                         Button {
@@ -450,6 +452,7 @@ private struct ChordPickerSheet: View {
                 .padding(.horizontal)
                 .padding(.top, 8)
                 .padding(.bottom, 8)
+                .clarityMask()
 
                 // Explicit, full-height vertical scroll region. No sheet detent
                 // or automatic keyboard focus competes with scrolling the catalog.
